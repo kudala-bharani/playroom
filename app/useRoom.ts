@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readSession, writeSession } from "../lib/local";
 import { roomUpdates, type Updates } from "../lib/roomUpdates";
-import { newRequest, requestRoom, roomEndpoint, RoomError, type Message, type Session, type PartyOptions, type NightCommand, type ArcadeOptions, type QuickOptions, type TableSeats } from "../lib/online";
+import { isPartyRoom, newRequest, requestRoom, roomEndpoint, RoomError, type Message, type Session, type PartyOptions, type NightCommand, type ArcadeOptions, type QuickOptions, type TableSeats } from "../lib/online";
 import type { Game } from "../lib/rules.js";
 import type { DiscGame, TableGame } from "../lib/local";
 
@@ -105,8 +105,8 @@ export function useRoom() {
   // longer pauses. Our own turn only needs occasional presence updates.
   const watchingCards = room?.game === "memory" && (room.position.open.length === 2 || room.position.turn !== room.seat);
   const cadence = room?.game === "lobby" ? 1250 : room?.status === "playing"
-    && (room.game==="sketch" || room.game==="sync" || room.game==="signal" || room.game==="trivia")
-    ? room.game==="sketch" ? 340 : 680 : room?.status === "playing"
+    && isPartyRoom(room)
+    ? room.game==="sketch" ? 340 : room.game==="curling" || room.game==="conquest" ? 440 : 680 : room?.status === "playing"
     ? (room.game === "snake" || room.game === "rally" || room.game === "merge" ? 560 : watchingCards ? 310 : room.position.turn === room.seat ? 1900 : 360)
     : room?.status === "waiting" ? 950 : 720;
 

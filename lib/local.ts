@@ -28,6 +28,12 @@ export const games = {
   trivia: { title: "Trivia Pop", time: "2–5 min" },
   signal: { title: "Odd Signal", time: "3–8 min" },
   sync: { title: "In Sync", time: "2–5 min" },
+  curling: { title: "Pocket Curling", time: "2–8 min" },
+  bank: { title: "Roll or Bank", time: "2–6 min" },
+  conquest: { title: "Color Conquest", time: "2–6 min" },
+  auction: { title: "Gem Auction", time: "3–7 min" },
+  sprint: { title: "Word Sprint", time: "1–5 min" },
+  echo: { title: "Echo Tiles", time: "2–5 min" },
 };
 export type GameId = keyof typeof games;
 export function isParty(game: string | null): game is PartyId {

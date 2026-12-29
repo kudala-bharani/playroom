@@ -71,7 +71,7 @@ async function home(p) {
   await p.goto(base);
   await btn(p,"Enable sound").waitFor();
   await p.evaluate(()=>document.fonts.ready);
-  assert.deepEqual(await p.locator(".game-card strong").allTextContents(), ["Tic-Tac-Toe","Four in a Row","Ludo","Chess","Dots & Boxes","Sketch Relay","Trivia Pop","Odd Signal","In Sync","Mancala","Memory Match","Snake","Sudoku","Word Vault","Word Trails","Snakes & Ladders","Hangman","Merge 2048","Angle Quest","Brain Blitz","Wild Lines","Road Rally","Checkers","Reversi"]);
+  assert.deepEqual(await p.locator(".game-card strong").allTextContents(), ["Tic-Tac-Toe","Four in a Row","Ludo","Chess","Dots & Boxes","Pocket Curling","Roll or Bank","Color Conquest","Gem Auction","Word Sprint","Echo Tiles","Sketch Relay","Trivia Pop","Odd Signal","In Sync","Mancala","Memory Match","Snake","Sudoku","Word Vault","Word Trails","Snakes & Ladders","Hangman","Merge 2048","Angle Quest","Brain Blitz","Wild Lines","Road Rally","Checkers","Reversi"]);
 }
 async function select(p,title,mode) {
   await btn(p,"Play "+title).click();

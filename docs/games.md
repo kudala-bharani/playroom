@@ -4,7 +4,8 @@
 
 [Online rooms](#online-rooms) · [Timers and series](#timers-and-series)
 
-- **Party**  [Sketch Relay](#sketch-relay) · [Trivia Pop](#trivia-pop) · [Odd Signal](#odd-signal) · [In Sync](#in-sync)
+- **[New](https://kudala-bharani.github.io/playroom/?category=new)**  [Pocket Curling](#pocket-curling) · [Roll or Bank](#roll-or-bank) · [Color Conquest](#color-conquest) · [Gem Auction](#gem-auction) · [Word Sprint](#word-sprint) · [Echo Tiles](#echo-tiles)
+- **More party games**  [Sketch Relay](#sketch-relay) · [Trivia Pop](#trivia-pop) · [Odd Signal](#odd-signal) · [In Sync](#in-sync)
 - **Board**  [Tic-Tac-Toe](#tic-tac-toe) · [Four in a Row](#four-in-a-row) · [Ludo](#ludo) · [Chess](#chess) · [Dots & Boxes](#dots--boxes) · [Mancala](#mancala) · [Snakes & Ladders](#snakes--ladders) · [Wild Lines](#wild-lines) · [Checkers and Reversi](#checkers-and-reversi)
 - **Words**  [Word Vault](#word-vault) · [Word Trails](#word-trails) · [Hangman](#hangman)
 - **Puzzles**  [Memory Match](#memory-match) · [Sudoku](#sudoku) · [Merge 2048](#merge-2048) · [Angle Quest](#angle-quest) · [Brain Blitz](#brain-blitz)
@@ -16,7 +17,7 @@ Play a solo challenge, face bots, or choose **Play online**. To share one screen
 
 | Seats | Games | Who can play |
 | --- | --- | --- |
-| 2–8 | Trivia Pop, In Sync | Up to 4 on one device, optional bots |
+| 2–8 | Pocket Curling, Roll or Bank, Color Conquest, Gem Auction, Word Sprint, Echo Tiles, Trivia Pop, In Sync | Up to 4 on one device, optional bots |
 | 3–8 | Odd Signal | Up to 4 on one device. Add a bot if there are just two of you |
 | 2–8 | Sketch Relay | Up to 4 on one device, people only |
 | 2–4 | Ludo, Dots & Boxes, Memory Match, Snakes & Ladders | Optional bots |
@@ -45,7 +46,44 @@ Choose **Game night** and **Create room** to invite everyone before choosing a g
 
 - Online, the host picks rules when setting up a game night or opens **Game rules** while waiting for a quick match to start. Outside the Party category, leave rounds **Open** or choose 1, 3, or 5 rounds. A draw counts toward the limit.
 - Tic-Tac-Toe, Four in a Row, Chess, Checkers, Reversi, Mancala, and Wild Lines have an optional turn clock of 15, 30, or 60 seconds. Running out of time loses the round.
-- Party games have their own length, difficulty, and timer settings. Sketch Relay offers 30, 60, or 90 seconds. The others offer 15, 30, or 60 seconds. Choose **Off** to play without a timer.
+- Party games have their own length, difficulty, and timer settings. Sketch Relay and Word Sprint offer 30, 60, or 90 seconds. The others offer 15, 30, or 60 seconds. Choose **Off** to play without a timer.
+
+## Pocket Curling
+
+- Choose 1, 3, or 5 ends. Each player gets two stones per end. Tap the ice to aim and choose a curve, then press **Slide**. You can also drag the stone to throw, or aim with the arrow keys and press Enter. A timeout skips your throw.
+- Aim behind a guard or knock a rival stone out of the rings. The final position of each stone’s center scores 1 in blue, 2 in white, or 3 in red. The closest stone in the rings earns one more point unless different players tie for closest.
+- The starting player rotates after each end. The highest total wins. Harder levels shorten the guide and improve bot aim.
+
+## Roll or Bank
+
+- Choose 3, 5, or 8 rounds. The first roll is safe. Everyone decides in private whether to **Roll again** (R) or **Bank** (B) the points in the pot. One common die rolls for everyone who stays in. A timeout banks your points.
+- Safe rolls grow the pot. Roll a 1 and anyone still in scores zero for that round. On Easy, the first 1 uses a shield instead. On Hard, a 2 also busts.
+- Banked points stay safe. After six rolls, everyone still in keeps the pot. Highest total wins.
+
+## Color Conquest
+
+- Play 1, 3, or 5 boards. Tap a shape along your border or choose its number. You take every reachable patch of that shape. Each hex is worth one point.
+- Enclose a pocket so only you can reach it and you collect it automatically. Players with no open border skip their turn. The order reverses after each pass through the players.
+- A timeout picks a small legal patch. Harder levels add more shapes and stronger bots. When the last hex is claimed on the final board, the player with the most points wins.
+
+## Gem Auction
+
+- Everyone starts with 12 coins. Bid in secret on 5, 8, or 12 gems. You can bid up to 4 on Easy, 6 on Medium, or 8 on Hard. Tap a number or use the number keys, then lock your bid.
+- Equal bids cancel. The highest remaining bidder pays and wins. For example, if the bids are 6, 6, 3, and 1, the player who bid 3 gets the gem. Other players keep their coins. **Save +2** adds two coins and skips the lot, as does running out of time.
+- Sunstone scores 3, emerald 5, sapphire 7, and ruby 9. Every additional copy of a gem you own earns two extra points. Check the next gem before spending your last coins. The highest score wins.
+
+## Word Sprint
+
+- Choose 1, 3, or 5 rounds. Find words in the same ring of six letters as everyone else. Swipe a path, tap the letters, or type and press Enter. Use each tile at most once per word. Shuffle the ring for a fresh look.
+- Easy allows words of three or more letters. Medium requires at least four. Hard requires at least four including the gold letter. The game uses 180 letter sets and a curated English word list.
+- Words of 3, 4, 5, and 6 letters earn 1, 2, 3, and 5 points respectively. With opponents, a word only you found earns one extra point. You can’t score twice for the same word in a round.
+- Choose **Finish** or let the clock run out. Compare lists at the reveal. Play alone to set a personal best or add up to three bots.
+
+## Echo Tiles
+
+- Pick 3, 5, or 7 rounds. Start your own playback with **Watch pattern**. After the last tile lights up, repeat the pattern by tapping the numbered tiles or pressing 1–9. Undo a tap with Backspace. **Lock in** submits your answer.
+- Easy starts with three tiles, Medium with four, and Hard with five. Harder levels flash faster. The pattern grows by one on rounds 2, 4, and 6. Each correct position is worth one point. A perfect match earns two more.
+- On a shared device, pass the covered screen before the next person watches. In timed online rooms, start within 20 seconds. Your answer clock starts after the final flash. Timeouts score zero. Results appear when everyone finishes.
 
 ## Sketch Relay
 

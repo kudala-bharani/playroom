@@ -1,3 +1,10 @@
+import { partyGames } from "./gameOptions.js";
+import type { CurlingView } from "./curling.js";
+import type { BankView } from "./bank.js";
+import type { ConquestView } from "./conquest.js";
+import type { AuctionView } from "./auction.js";
+import type { SprintView } from "./sprint.js";
+import type { EchoView } from "./echo.js";
 import type { GameId } from "./local";
 import type { PartyId } from "./partyTypes";
 import type { SketchView } from "./sketch.js";
@@ -122,6 +129,12 @@ export type TableRoom = LudoRoom | BoxesRoom | MemoryRoom | LaddersRoom | Hangma
 export type Room = ClassicRoom | ChessRoom | MancalaRoom | TableRoom | SnakeRoom | SudokuRoom | WordRoom | PackRoom;
 
 export type PartyRoom = TableBase & (
+  {game:"curling"; position:CurlingView} |
+  {game:"bank"; position:BankView} |
+  {game:"conquest"; position:ConquestView} |
+  {game:"auction"; position:AuctionView} |
+  {game:"sprint"; position:SprintView} |
+  {game:"echo"; position:EchoView} |
   {game:"sketch"; position:SketchView} | {game:"signal"; position:SignalView} |
   {game:"sync"; position:SyncView} | {game:"trivia"; position:TriviaView}
 );
@@ -131,7 +144,7 @@ export type LobbyRoom = RoomBase & {
 export type Session = Room | PartyRoom | LobbyRoom;
 export type PartyOptions = GameRules & { game: PartyId; count:number; bots:number };
 export function isPartyRoom(room: Session | null): room is PartyRoom {
-  return !!room && (room.game==="sketch" || room.game==="signal" || room.game==="sync" || room.game==="trivia");
+  return !!room && partyGames.includes(room.game);
 }
 
 export type Message = (

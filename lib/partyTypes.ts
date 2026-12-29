@@ -1,7 +1,7 @@
 import type { Difficulty } from "./bot.js";
 import type { TableMode } from "./local";
 
-export type PartyId = "sketch" | "signal" | "sync" | "trivia";
+export type PartyId = "sketch" | "signal" | "sync" | "trivia" | "curling" | "bank" | "conquest" | "auction" | "sprint" | "echo";
 export type PartySettings = {
   count: number;
   botSeats: number[];

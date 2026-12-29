@@ -142,3 +142,48 @@ p[role=alert] { color: #b02927; margin: -4px 0 20px; font-size: .962rem; }
   .mode-icon svg { width: 23px; }
   .dialog h2 { font-size: 1.65rem; }
 }
+
+/* The longest party setup has five groups. Keep the actions in sight on
+   short phones, including when the seven-seat picker is visible. */
+.dialog:has(.dialog-inner > .party-settings) .lower { min-height:38px; margin-top:12px; }
+.dialog-inner > .setup.party-settings {gap:15px; margin-block:20px;}
+.dialog-inner > .party-settings .segments button {min-height:42px;}
+.dialog-inner > .party-settings .segments:has(:nth-child(4)) button {text-transform:none;}
+@media(max-height:775px) {
+  .dialog:has(.dialog-inner > .party-settings) {max-height:calc(100svh - 32px);}
+  .dialog-inner:has(> .party-settings) {padding-block:22px 18px;}
+  .dialog:has(.dialog-inner > .party-settings) h2 {font-size:1.68rem; margin-inline:23px;}
+  .dialog-inner > .setup.party-settings {gap:12px; margin-block:16px 20px;}
+  .dialog-inner > .party-settings legend {font-size:.94rem; margin-bottom:4px;}
+  .dialog-inner > .party-settings .segments button {min-height:40px;}
+  .dialog:has(.dialog-inner > .party-settings) .lower {margin-top:10px;}
+}
+@media(max-height:680px) {
+  .dialog-inner:has(> .party-settings) {
+    display:grid; grid-template-columns:auto 1fr; column-gap:10px; align-items:center; padding:17px 15px 14px;
+  }
+  .dialog-inner:has(> .party-settings) > :is(h2,p,.setup) {grid-column:1/-1;}
+  .dialog-inner:has(> .party-settings) h2 {font-size:1.46rem; margin-inline:18px;}
+  .dialog-inner:has(> .party-settings) h2 + p:not([role]) {display:none;}
+  .dialog-inner > .setup.party-settings {gap:clamp(7px,1.8svh,11px); margin-block:14px 18px;}
+  .dialog:has(.dialog-inner > .party-settings) .lower {grid-column:1; grid-row:var(--actions,3); margin:0; font-size:.905rem; min-height:42px;}
+  .dialog:has(.dialog-inner > .party-settings) .wide {grid-column:2; grid-row:var(--actions,3); min-height:44px; font-size:.95rem; padding-inline:6px; gap:6px;}
+  .dialog-inner:has(> .party-settings):has([role=alert]) {--actions:4;}
+  .dialog-inner:has(> .party-settings) [role=alert] {margin:0 0 9px;}
+  .dialog:has(.dialog-inner > .party-settings) .close {top:6px; right:5px;}
+}
+@media(max-height:534px) and (max-width:529px) {
+  .dialog-inner:has(> .party-settings) {padding-block:13px 11px;}
+  .dialog-inner > .setup.party-settings {margin-block:9px 13px; gap:7px;}
+  .dialog-inner > .party-settings .segments button {min-height:38px;}
+}
+@media(max-height:520px) and (min-width:530px) {
+  .dialog:has(.dialog-inner > .party-settings) {width:min(710px,100vw - 30px); max-height:calc(100svh - 22px);}
+  .dialog-inner:has(> .party-settings) {grid-template-columns:1fr 1fr; padding:10px 16px 12px;}
+  .dialog-inner > .setup.party-settings {grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 18px; margin:7px 0 11px;}
+  .dialog-inner > .party-settings fieldset:last-child:nth-child(odd) {grid-column:1/-1;}
+  .dialog-inner > .party-settings legend {font-size:.88rem; line-height:1.2; margin-bottom:3px;}
+  .dialog-inner > .party-settings .segments {gap:5px;}
+  .dialog-inner > .party-settings .segments button {min-height:35px; font-size:.86rem; padding-inline:2px;}
+  .dialog:has(.dialog-inner > .party-settings) .wide, .dialog:has(.dialog-inner > .party-settings) .lower {min-height:37px;}
+}

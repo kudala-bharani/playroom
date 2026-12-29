@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, Bot, CircleCheck, Globe2, Lightbulb, Play, Trophy, UsersRound } from "lucide-react";
-import { canAddBots, canTimeTurn, defaultParty, partyRounds, partyTimes } from "../lib/gameOptions.js";
+import { canAddBots, canTimeTurn, defaultParty, minimumSeats, partyRounds, partyTimes } from "../lib/gameOptions.js";
 import { games, isParty, type GameId, type TableMode } from "../lib/local";
 import type { Difficulty } from "../lib/bot.js";
 import type { PartyId } from "../lib/partyTypes";
@@ -8,6 +8,66 @@ import type { GameRules, PartyOptions } from "../lib/online";
 import { Choice } from "./Dialogs";
 
 export const partyText = {
+  curling: {
+    hint:"Slide stones into the rings and bump rivals out.",
+    solo:"Aim, curl and outscore a bot",
+    rules:[
+      "Take turns throwing two stones each per end. Tap the ice to set a shot, choose a curl and press Slide. Or drag the stone to release it.",
+      "Use the arrow keys to aim and Enter to slide. Knock rival stones out or guard your own.",
+      "After the last throw, each stone’s center scores 1 in blue, 2 in white or 3 in red. Closest in the rings earns 1 extra unless different players tie.",
+      "Most points across all ends wins. A timeout skips a throw. Higher levels shorten the guide and improve bot aim.",
+    ],
+  },
+  bank: {
+    hint:"Risk another roll or keep the points you have.",
+    solo:"Test your luck against the bots",
+    rules:[
+      "Everyone starts each round with the same safe roll. Choose Roll again or Bank in secret. Only rollers stay in for the next decision.",
+      "Bank the pot to keep those points. Rolling adds the new die to the pot for everyone still in. A bust wipes out only unbanked points.",
+      "A 1 busts. Easy protects everyone from the first 1 each round. On Hard, 2 also busts. After six rolls the pot banks automatically.",
+      "Run out of time and you bank. On a shared screen, pass the device between choices. Most points at the end wins.",
+    ],
+  },
+  conquest: {
+    hint:"Claim connected gems and surround territory.",
+    solo:"Outmaneuver a rival on the hex board",
+    rules:[
+      "Pick a gem touching your land to take every connected patch of that shape along your border. Each hex is worth one point. Turn order reverses after each pass.",
+      "Surround empty land to claim it. If only one player can reach a pocket, it fills in automatically. Blocked players skip a turn.",
+      "Tap a gem or press its number. A timeout takes a small legal patch. Higher levels add more shapes and smarter bots.",
+      "When the board fills, the most land wins. Across several boards, the highest total wins.",
+    ],
+  },
+  auction: {
+    hint:"Bid in secret. Matching bids cancel out.",
+    solo:"Outbid a table of treasure hunters",
+    rules:[
+      "Start with 12 coins. Everyone secretly bids for the same gem. Choose a number or save your coins.",
+      "Equal bids cancel each other. The highest remaining bid wins the gem and pays that many coins. Everyone else keeps their bid.",
+      "Saving adds 2 coins, including on a timeout. Win another gem of the same kind for 2 bonus points each time.",
+      "Most points wins. Harder levels allow larger bids and smarter bots. On one device, pass the screen after each bid.",
+    ],
+  },
+  sprint: {
+    hint:"Find words in a ring of six letters.",
+    solo:"Beat the clock or challenge bots",
+    rules:[
+      "Swipe, tap or type to make words. Use each letter once per word. Everyone gets the same six letters.",
+      "Easy allows three letters. Medium requires four. Hard also requires the gold letter.",
+      "Words of 3, 4, 5 and 6 letters score 1, 2, 3 and 5 points. Against other players or bots, earn 1 extra for each word only you find. Repeats do not score.",
+      "Choose Finish when you’re done or play until time runs out. Pass the covered screen between players. Most points wins.",
+    ],
+  },
+  echo: {
+    hint:"Watch the tiles light up, then repeat the pattern.",
+    solo:"Test your memory against a bot",
+    rules:[
+      "Watch the numbered tiles light up in order. Repeat the sequence by tapping the tiles or using number keys 1–9.",
+      "You can undo taps before you lock in. Each correct position earns 1 point. Get the whole sequence right for 2 extra.",
+      "Patterns grow as you play. Higher levels start longer and flash faster. On a shared screen, each player watches their own replay.",
+      "Everyone sees the correct pattern after the reveal. Timeouts score zero. The highest total wins.",
+    ],
+  },
   sketch: {
     hint:"Draw a secret word for your friends to guess.",
     solo:"Trace illustrations and beat 70%",
@@ -72,7 +132,7 @@ export function RulePicker({game, rules, change, bots, busy}:{game:GameId; rules
   const level = <Segments<Difficulty> disabled={busy} label="Difficulty" items={["easy","medium","hard"]}
     value={rules.level!} choose={level=>change({...rules,level})}/>;
   if (isParty(game)) return <>
-    <Segments disabled={busy} label={game==="sketch"?"Drawing cycles":game==="trivia"?"Questions":"Rounds"}
+    <Segments disabled={busy} label={game==="sketch"?"Drawing cycles":game==="trivia"?"Questions":game==="curling"?"Ends":game==="conquest"?"Boards":game==="auction"?"Gems":"Rounds"}
       items={partyRounds[game]} value={rules.rounds!} choose={rounds=>change({...rules,rounds})}/>
     <Segments disabled={busy} label="Timer" items={partyTimes(game)} format={n=>n ? n+"s" : "Off"} value={rules.seconds!}
       choose={seconds=>change({...rules,seconds})}/>
@@ -106,13 +166,13 @@ export function PartySetup({game, begin, join, busy, error}:{
   const [rules,setRules]=useState<GameRules>(()=>defaultParty(game));
   const solo=mode==="solo";
   const online=mode==="online";
-  const min=game==="signal"?3:game==="sync"?2:1;
+  const min=minimumSeats(game);
   const max=online ? 8 : 4;
   const canBot=canAddBots(game);
   function pick(next:TableMode) {
     setMode(next);
     setPeople(next==="solo"?1:Math.max(min,2));
-    setBots(next==="solo" && (game==="sync"||game==="signal")?2:0);
+    setBots(next==="solo" ? game==="sync" || game==="signal" || game==="auction" ? 2 : min-1 : 0);
     setRules({...defaultParty(game),...(next==="solo" && game==="sketch" ? {rounds:3} : {})});
   }
   return <>

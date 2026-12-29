@@ -7,6 +7,12 @@ import { validParty } from "../lib/gameOptions.js";
 import { createParty, partyView, stepParty, tickParty } from "../lib/party.js";
 import { Confetti } from "./Match";
 import { ResultAction, type MatchActions } from "./Strategy";
+import { CurlingGame } from "./CurlingGame";
+import { BankGame } from "./BankGame";
+import { ConquestGame } from "./ConquestGame";
+import { AuctionGame } from "./AuctionGame";
+import { SprintGame } from "./SprintGame";
+import { EchoGame } from "./EchoGame";
 import { SketchGame } from "./SketchGame";
 import { SyncGame } from "./SyncGame";
 import { SignalGame } from "./SignalGame";
@@ -30,7 +36,7 @@ function initial(options:PartyLaunch):Board {
           saved.points?.length===saved.count && Number.isInteger(saved.turn) && saved.turn>=0 && saved.turn<=saved.count) {
         partyView(saved,saved.turn);
         // Keep private handoffs private if a phone changes hands on reload.
-        if (settings.mode==="local" && game!=="sketch" && saved.phase!=="reveal") saved.covered=true;
+        if (settings.mode==="local" && !["sketch","curling","conquest"].includes(game) && saved.phase!=="reveal") saved.covered=true;
         return tickParty(saved,Date.now()) ?? saved;
       }
     } catch { /* Discard unreadable local saves. */ }
@@ -101,7 +107,13 @@ export default function PartyMatch(props:Props) {
       <p><Icon size={17}/>{room?"Room "+room.code:mode==="solo"?"Solo":"Same device"} <i/>{view.level}</p>
     </header>
     <section className="party-board" key={start}>
-      {view.game==="sketch"?<SketchGame {...actions} view={view}/>:
+      {view.game==="curling"?<CurlingGame {...actions} view={view}/>:
+        view.game==="bank"?<BankGame {...actions} view={view}/>:
+        view.game==="conquest"?<ConquestGame {...actions} view={view}/>:
+        view.game==="auction"?<AuctionGame {...actions} view={view}/>:
+        view.game==="sprint"?<SprintGame {...actions} view={view}/>:
+        view.game==="echo"?<EchoGame {...actions} view={view} offset={room?.offset ?? 0}/>:
+        view.game==="sketch"?<SketchGame {...actions} view={view}/>:
         view.game==="signal"?<SignalGame {...actions} view={view}/>:
         view.game==="sync"?<SyncGame {...actions} view={view}/>:<TriviaGame {...actions} view={view}/>}
       {!!won && !closed && <Confetti/>}

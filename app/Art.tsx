@@ -1,3 +1,9 @@
+import { CurlingArt } from "./CurlingArt";
+import { BankArt } from "./BankArt";
+import { ConquestArt } from "./ConquestArt";
+import { AuctionArt } from "./AuctionArt";
+import { SprintArt } from "./SprintArt";
+import { EchoArt } from "./EchoArt";
 import { TriviaArt } from "./TriviaArt";
 import { SketchArt } from "./SketchArt";
 import { SignalArt } from "./SignalArt";
@@ -204,6 +210,12 @@ export function GameArt({game}:{game: GameId}) {
           game==="boxes" ? <BoxesArt/> : game==="mancala" ? <MancalaArt/> :
           game==="memory" ? <MemoryArt/> : game==="snake" ? <SnakeArt/> :
           game==="sudoku" ? <SudokuArt/> : game==="vault" ? <VaultArt/> : game==="trails" ? <TrailsArt/> :
+          game==="curling" ? <CurlingArt/> :
+          game==="bank" ? <BankArt/> :
+          game==="conquest" ? <ConquestArt/> :
+          game==="auction" ? <AuctionArt/> :
+          game==="sprint" ? <SprintArt/> :
+          game==="echo" ? <EchoArt/> :
           game==="sketch" ? <SketchArt/> : game==="signal" ? <SignalArt/> :
           game==="sync" ? <SyncArt/> : game==="trivia" ? <TriviaArt/> : <MoreArt game={game}/>}
       </svg>

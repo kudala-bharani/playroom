@@ -109,3 +109,12 @@
 @media (max-width:375px) {
   .party-scores:has(> div:nth-child(5)) b svg { display:none; }
 }
+
+@media (max-height:450px) and (min-width:460px) {
+  .party-match:is(.auction-match, .bank-match, .echo-match) { margin-top:4px; }
+  :is(.auction-match, .bank-match, .echo-match) .party-title {
+    display:flex; align-items:center; gap:10px; justify-content:center; margin-bottom:6px;
+  }
+  :is(.auction-match, .bank-match, .echo-match) .party-title h1 { font-size:1.27rem; }
+  :is(.auction-match, .bank-match, .echo-match) .party-title p { margin:0; font-size:.8rem; }
+}

@@ -1,0 +1,117 @@
+.social-auction { --social-accent:#d2baff; --social-light:#f5eeff; width:min(792px,100%); }
+.lot-room { display:grid; grid-template-columns:38fr 62fr; }
+.lot-stage,.lot-bidding,.lot-ledger,.lot-actions,.lot-owned,.lot-next,.lot-line,.lot-wallet,
+.lot-stage strong,.lot-owned span,.lot-values button,.lot-actions button,.lot-bids b {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.lot-stage {
+  border-right:var(--stroke); flex-direction:column; background:#eadcff radial-gradient(#c0a3ef92 1.6px,transparent 1.8px) 0 0/11px 11px;
+  padding:18px; border-radius:0 0 0 22px;
+}
+.lot-stage > svg { width:min(98%,240px); }
+.lot-stage strong { background:var(--gold); padding:4px 11px; border:2px solid; border-radius:12px; font-weight:900; }
+.lot-stage .lot-next { white-space:nowrap; margin-top:11px; font-weight:810; line-height:1.15; font-size:.93rem; }
+.lot-next svg:not(.lucide) { width:23px; height:23px; }
+.lot-bidding,.lot-ledger { flex-direction:column; padding:clamp(18px,2.7vw,30px); gap:16px; min-width:0; }
+.lot-line { width:100%; justify-content:space-between; }
+.lot-wallet { background:#fff0c0; border:2px solid; border-radius:14px; padding:5px 11px; font-weight:890; flex-shrink:0; }
+.lot-wallet svg { width:22px; height:23px; }
+.social-auction .lot-bidding p { align-self:stretch; text-align:left; text-wrap:balance; margin-top:-4px; }
+.lot-values { display:grid; grid-template-columns:repeat(4,1fr); width:100%; gap:10px; }
+.lot-values[data-size="6"] { grid-template-columns:repeat(3,1fr); }
+.lot-values button,.lot-save {
+  border:2.5px solid; background:#fff7dc; border-radius:15px; box-shadow:0 3px var(--ink);
+  min-height:50px; font:620 1.55rem/1 var(--display); transition:background .14s, transform .14s;
+}
+.lot-values button:disabled { opacity:.4; box-shadow:none; }
+.lot-actions { width:100%; gap:11px; margin-top:3px; }
+.lot-actions button.lot-save { padding:9px 14px; font:840 1rem/1 Nunito,sans-serif; background:#d4f8e7; }
+.lot-values [aria-pressed=true],.lot-actions .lot-save[aria-pressed=true] {
+  background:#d3baff; transform:translateY(2px); box-shadow:0 1px var(--ink);
+}
+.social-auction .lot-actions .pill { flex:1; padding-inline:10px; min-height:50px; }
+.lot-owned { width:100%; justify-content:space-between; border-top:1.5px solid #d5d0d9; padding-top:12px; font-weight:840; }
+.lot-owned span:first-child { font-size:.87rem; color:var(--subtle); }
+.lot-owned span { gap:2px; }
+.lot-owned span svg { width:23px; height:23px; }
+.lot-owned span[data-got=false] svg { opacity:.64; }
+.lot-bids { display:grid; gap:6px; list-style:none; margin:0; padding:0; width:100%; }
+.lot-bids li {
+  display:grid; grid-template-columns:minmax(0,1fr) auto 66px; gap:10px; align-items:center; text-align:left;
+  border-radius:12px; background:#f2edf9; padding:8px 11px; font-size:.97rem; font-weight:750;
+}
+.lot-bids li[data-winner=true] { background:#bcf2d3; }
+.lot-bids li[data-cancelled=true] { background:#ffe5e4; }
+.lot-bids li strong { font-weight:860; }
+.lot-bids li svg { width:17px; height:17px; stroke-width:2.6; }
+.lot-bids b { gap:4px; background:var(--light); font-weight:880; border-radius:8px; }
+.lot-bids b svg { fill:var(--gold); }
+.lot-bids li[data-winner=true] svg { fill:#90dfff; }
+.lot-ledger .social-next { margin:0; }
+@media(hover:hover) {
+  .lot-values button:not(:disabled):hover,.lot-save:hover { background:#e3d3ff; }
+}
+@media(max-width:705px) {
+  .lot-room { grid-template-columns:minmax(0,1fr); }
+  .lot-stage {
+    border:0; border-bottom:var(--stroke); border-radius:0;
+    display:grid; grid-template-columns:42fr 58fr; grid-template-rows:auto auto auto;
+    justify-items:center; row-gap:4px; padding:11px 14px;
+  }
+  .lot-stage > svg { grid-area:1 / 1 / 4 / 2; width:min(100%,155px); }
+  .lot-stage h2 { align-self:end; }
+  .lot-stage strong { font-size:.86rem; padding-block:2px; }
+  .lot-stage .lot-next { align-self:start; margin:0; font-size:.83rem; gap:4px; }
+  .lot-bidding,.lot-ledger { padding:16px; gap:13px; }
+  .lot-values button { min-height:47px; }
+  .lot-actions button.lot-save { font-size:.95rem; padding-inline:10px; }
+  .social-auction .lot-actions .pill { font-size:.96rem; gap:5px; }
+  .lot-bids li { grid-template-columns:minmax(0,1fr) auto 55px; font-size:.89rem; padding:6px 9px; gap:6px; }
+  .lot-owned span { font-size:.95rem; }
+  .lot-owned span svg { width:19px; }
+}
+@media(max-width:373px) {
+  .lot-stage { padding-inline:6px; }
+  .lot-stage .lot-next { gap:3px; font-size:.79rem; }
+  .lot-next > .lucide { display:none; }
+  .lot-bidding,.lot-ledger { padding-inline:11px; }
+  .lot-owned span:first-child { max-width:92px; font-size:.77rem; text-align:left; line-height:1.15; }
+  .lot-actions { gap:8px; }
+  .lot-actions button.lot-save { padding-inline:8px; font-size:.89rem; }
+  .social-auction .lot-actions .pill { font-size:.9rem; padding-inline:5px; }
+}
+@media(max-height:535px) and (min-width:460px) {
+  .lot-room { grid-template-columns:33fr 67fr; }
+  .lot-stage { display:flex; flex-direction:column; border:0; border-right:var(--stroke); border-radius:0 0 0 21px; padding:10px; }
+  .lot-stage h2,.lot-stage .lot-next { align-self:center; }
+  .lot-stage > svg { width:min(85%,135px); }
+  .lot-values { gap:7px; }
+  .lot-bidding,.lot-ledger { gap:9px; padding:10px 15px; }
+  .lot-values button,.lot-actions button.lot-save,.social-auction .lot-actions button.pill { min-height:39px; font-size:1rem; padding-block:4px; }
+  .lot-owned { padding-top:5px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .lot-rotate { animation:show-gem .42s var(--ease); }
+  @keyframes show-gem { from { transform:translateY(-6px) rotate(15deg) scale(.65); opacity:.3; } }
+}
+@media(max-height:610px) and (max-width:459px) {
+  .lot-stage { padding-block:7px; gap:2px; }
+  .lot-stage > svg { width:min(79%,142px); }
+  .lot-bidding { gap:10px; padding-block:12px; }
+  .lot-values { gap:8px; }
+  .lot-values button, .lot-actions button.lot-save, .social-auction .lot-actions button.pill {min-height:42px;}
+}
+@media(max-height:390px) and (min-width:460px) {
+  .lot-bidding { gap:7px; padding:7px 12px; justify-content:flex-start; }
+  .lot-stage { padding:7px 5px; gap:3px; }
+  .lot-stage > svg { width:min(78%,106px); }
+  .lot-stage .lot-next { font-size:.76rem; gap:3px; }
+  .lot-next > .lucide, .lot-bidding > p { display:none; }
+  .lot-wallet { font-size:.88rem; padding:1px 7px; }
+  .lot-wallet svg { width:18px; height:19px; }
+  .lot-owned { padding:0; border:none; }
+  .lot-owned span:first-child { font-size:.78rem; max-width:none; }
+  .lot-values button,.lot-actions button.lot-save,.social-auction .lot-actions button.pill {
+    min-height:36px; padding-block:3px; font-size:.93rem;
+  }
+}
