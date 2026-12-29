@@ -1,0 +1,404 @@
+/* Keep compact boards and touch controls inside the browser's usable height.
+   Short phones use the same inline title as Word Vault. */
+@media (max-width: 560px) and (max-height: 806px) {
+  .in-game { --title-left: 57px; --title-size: clamp(1.2rem, 5.9vw, 1.58rem); }
+  .in-game:has(.strategy, .match, .ludo-match, .mancala-match) .topbar nav { gap: 8px; }
+  .in-game:has(.strategy, .match, .ludo-match, .mancala-match) .topbar :is(.nav-button, .sound) {
+    min-height: 42px;
+    width: 42px;
+    padding: 0;
+    font-size: 0;
+    gap: 0;
+  }
+  .in-game:has(.strategy, .match, .ludo-match, .mancala-match) .nav-button svg { display: block; }
+  .app-shell:has(.strategy, .match, .ludo-match, .mancala-match) .topbar {
+    width: 100%;
+    padding: 10px 12px 0;
+  }
+  .in-game:has(.strategy, .match, .ludo-match, .mancala-match) .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .in-game:has(.strategy, .match, .ludo-match, .mancala-match) .brand img { width: 36px; }
+  .in-game :is(.strategy-title, .match-title, .ludo-title) {
+    display: block;
+    position: absolute;
+    transform: none;
+    left: var(--title-left);
+    top: 10px;
+    text-align: left;
+  }
+  .in-game :is(.strategy-title, .match-title, .ludo-title) h1 {
+    font-size: var(--title-size);
+    line-height: 1.05;
+    letter-spacing: -.018em;
+  }
+  .in-game :is(.strategy-title, .match-title, .ludo-title) p {
+    margin: 2px 0 0;
+    gap: 5px;
+    justify-content: flex-start;
+    font-size: clamp(.75rem, 3.45vw, .86rem);
+    line-height: 1.2;
+  }
+  .in-game :is(.strategy-title, .match-title, .ludo-title) p svg { display: none; }
+  .in-game .strategy-title:has(~ .strategy-rail .duel-scores) p :is(span, span + i) { display: none; }
+
+  /* Let the controls take their natural height. The stage fills the remaining
+     space, with the same square side for the artwork and the hit targets. */
+  .app-shell:has(.strategy:not(.word-match)) {
+    height: 100svh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .strategy:not(.word-match) {
+    --button: clamp(36px, 6.25svh, 44px);
+    display: grid;
+    grid-template-columns: 100%;
+    grid-template-rows: minmax(190px, 1fr) auto;
+    padding: clamp(12px, 2.5svh, 22px) 0 max(12px, env(safe-area-inset-bottom));
+    align-items: center;
+    justify-items: center;
+    gap: clamp(13px, 2.3svh, 21px);
+  }
+  .strategy:not(.word-match) .strategy-stage {
+    container-type: inline-size;
+    height: min(100%, 100vw - 24px);
+    aspect-ratio: 1;
+    width: auto;
+  }
+  .strategy:not(.word-match) .strategy-stage > * { --board: 100cqw; }
+  .strategy:not(.word-match) .strategy-rail {
+    width: min(100vw - 24px, 445px);
+    margin: 0;
+  }
+  .strategy .tool.help { flex-shrink: 0; }
+
+  .match {
+    --size: min(100vw - 28px, 100svh - 286px);
+    padding: 20px 14px 16px;
+    min-height: calc(100svh - 52px);
+    justify-content: center;
+  }
+  .ludo-match {
+    --board: min(100vw - 18px, 100svh - 300px);
+    align-content: center;
+    min-height: calc(100svh - 52px);
+  }
+  .ludo-field { grid-row: 2; }
+  .ludo-controls, .ludo-tools {
+    width: min(100vw - 24px, max(296px, var(--board)));
+    justify-self: center;
+  }
+  .mancala-match { --sow-width: min(100vw - 24px, 100svh - 273px); }
+}
+
+@media (max-width: 560px), (max-width: 790px) and (min-height: 605px) {
+  .word-match { grid-template-rows: minmax(120px, 1fr) auto; }
+  .in-game:has(.strategy) { overflow-y: auto; }
+}
+@media (max-width: 560px) and (max-height: 625px) {
+  .in-game .match { padding-top: 15px; }
+
+  .secret-match:has(.word-entry) { grid-template-rows: minmax(74px, 1fr) auto; }
+  .word-match .strategy-rail { --gap: 7px; }
+  .vault-match .vault-message { min-height: 1.23em; }
+}
+@media (max-width: 560px) and (max-height: 565px) {
+  .secret-match .word-entry { gap: 8px; }
+  .secret-match .word-entry label { margin-bottom: 2px; }
+  .ludo-match .ludo-controls { padding: 5px 8px; }
+  .ludo-match .ludo-status p { margin-block: 1px 4px; }
+  .ludo-match .ludo-die { width: 35px; }
+  .ludo-match .ludo-roll span { min-height: 35px; }
+  .ludo-match { --board: min(100vw - 18px, 100svh - 280px); }
+}
+
+/* Fit the two classic boards in the gap between phone and tablet layouts. */
+@media (min-width: 561px) and (max-width: 860px) and (min-height: 605px) {
+  .match { --size: min(100svh - 375px, 470px); }
+}
+@media (min-width: 561px) and (max-width: 860px) and (min-height: 756px) {
+  .match { --size: min(100svh - 416px, 470px); }
+}
+@media (max-width: 560px) and (min-height: 807px) {
+  .match { --size: min(100vw - 32px, 100svh - 418px, 435px); }
+}
+
+/* Browser bars can leave less than 320px in landscape. Use two columns
+   even on narrow phones, with a scroll fallback for zoomed screens. */
+@media (max-width: 560px) and (max-height: 499px) {
+  .match { --size: min(100vw - 22px, max(206px, 100svh - 244px)); }
+  .ludo-match { --board: min(100vw - 18px, max(212px, 100svh - 266px)); }
+  .mancala-match { --sow-width: min(94vw, max(286px, (100svh - 185px) * 3)); }
+}
+@media (min-width: 480px) and (max-width: 560px) and (max-height: 499px) {
+  .in-game:has(.strategy) { height: auto; }
+  .in-game :is(.strategy:not([data-keyboard]), .ludo-match, .match) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    justify-items: center;
+    align-content: center;
+    padding: 10px;
+    gap: 9px;
+    min-height: calc(100svh - 52px);
+  }
+  .in-game :is(.strategy, .ludo-match, .match) :is(.strategy-stage, .ludo-field, .match-body) {
+    width: min(100%, max(192px, 100svh - 84px));
+    aspect-ratio: 1;
+    height: auto;
+    grid-area: 1 / 1 / span 3;
+  }
+  .in-game .strategy:not([data-keyboard]) .strategy-rail {
+    --gap: 6px;
+    --button: 31px;
+    width: 100%;
+    margin: 0;
+    grid-area: 1 / 2 / span 3;
+  }
+  .in-game .ludo-match :is(.ludo-players, .ludo-tools, .ludo-controls) { grid-column: 2; width: 100%; margin: 0; }
+  .in-game .ludo-match .ludo-players { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .in-game .ludo-player { display: flex; flex-direction: row; font-size: .7rem; }
+  .in-game .ludo-player strong { font-size: .675rem; }
+  .in-game .ludo-player .ludo-avatar { width: 14px; height: 14px; }
+  .in-game .ludo-player :is(.ludo-home, .ludo-wins) svg { display: none; }
+  .in-game .tool:not(.help) { font-size: .78rem; padding-inline: 5px; }
+  .in-game .tool:not(.help) svg { display: none; }
+  .in-game :is(.scores, .match-actions) { margin: 0; }
+  .match .other-status:empty { display: none; }
+  .in-game .match :is(.match-actions, .other-status:not(:empty)) { grid-column: 2; font-size: .72rem; }
+  .in-game .player { flex-wrap: wrap; gap: 3px; justify-content: center; padding: 3px; }
+  .in-game .player span:nth-child(2) { order: 3; font-size: .72rem; }
+  .in-game .player strong { margin: 0; }
+  .in-game .strategy .strategy-notice p { font-size: .75rem; }
+  .in-game .vault-input span { width: 9cqw; }
+  .in-game .vault-match .vault-legend { display: none; }
+  .in-game .trail-words li { min-height: 22px; }
+  .in-game .angle-input .brain-key { height: 30px; }
+  .in-game .word-entry label { font-size: .8rem; }
+  .in-game .word-entry input { height: 34px; }
+  .in-game .secret-match:has(.word-entry) .word-players { display: none; }
+  .in-game .word-players:not([data-players="2"]) > div { font-size: min(3.7cqw, .78rem); padding-block: 2px; gap: 1px; }
+}
+@media (max-width: 560px) and (max-height: 540px) {
+  .hang-keys .brain-key { height: 26px; }
+}
+@media (max-height: 358px) {
+  .mancala-match .sow-side { --edge: max(-55px, 50% - 50vw + 12px); }
+  .mancala-match .sow-side.near { right: var(--edge); }
+  .mancala-match .sow-side.far { left: var(--edge); }
+}
+@media (min-width: 561px) and (max-height: 335px) {
+  .in-game .topbar .night-button { min-height: 34px; }
+  .in-game .match { padding-block: 6px; }
+  .in-game .match .match-title { margin-bottom: 7px; }
+  .in-game .match :is(.turn, .match-actions) { margin-top: 3px; }
+  .in-game .match :is(.match-actions, .tool) { min-height: 32px; }
+  .in-game:has(.strategy) .strategy { padding-block: 4px 7px; }
+  .in-game .snake-match .strategy-notice p:not(:has(svg)) { display: none; }
+  .in-game :is(.snake-match, .merge-match) .duel-player span { display: none; }
+  .in-game :is(.snake-match, .merge-match) .duel-scores { min-height: 29px; }
+  .in-game .merge-match .duel-player { flex-direction: row; padding-block: 2px; justify-content: center; gap: 6px; }
+  .in-game .ludo-match { gap: 4px; padding-block: 3px; }
+  .in-game .secret-match:has(.word-entry, .hang-keys) .word-players { display: none; }
+  .in-game .vault-match .strategy-rail { --gap: 4px; }
+  .in-game:has(.night-button) .word-match .strategy-rail { --gap: 4px; }
+  .in-game:has(.night-button) :is(.word-match, .lines-match) { padding-block: 2px 4px; }
+}
+
+@media (pointer: coarse) {
+  .in-game button { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+  .in-game button.room-code strong { user-select: text; -webkit-user-select: text; }
+  .box-dot { min-width: 24px; min-height: 24px; }
+  .dialog .keyboard-hint { display: none; }
+  .in-game .tool:active:not(:disabled) { background: #fff1bc; }
+  .dialog { overscroll-behavior: contain; }
+}
+
+/* A shared room adds a third control to the right edge of the header. */
+@media (max-width: 1260px), (max-height: 604px) {
+  .in-game:has(.night-button) .topbar .nav-button {
+    width: 40px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+  .in-game:has(.night-button) .topbar .nav-button svg { display: block; }
+}
+@media (max-width: 389px) {
+  .in-game:has(.night-button) { --title-left: 44px; --title-size: 5vw; }
+  .in-game:has(.night-button) .topbar { padding-inline: 8px; }
+  .in-game:has(.night-button) .topbar nav { gap: 5px; }
+  .in-game:has(.night-button) .topbar .brand img { width: 30px; }
+  .in-game:has(.night-button) .topbar .sound { width: 40px; height: 40px; }
+  .in-game:has(.night-button) .word-match .strategy-title { left: var(--title-left); }
+  .in-game:has(.night-button) .word-match .strategy-title h1 { font-size: var(--title-size); }
+  .in-game:has(.night-button) :is(.strategy-title, .match-title, .ludo-title) p { gap: 4px; font-size: .72rem; }
+}
+@media (max-width: 354px) {
+  .in-game:has(.night-button) { --title-left: 12px; }
+  .in-game:has(.night-button) .topbar nav { margin-left: auto; }
+  .in-game:has(.night-button):has(.word-match) .topbar .brand { display: none; }
+}
+@media (max-width: 354px) and (max-height: 806px) {
+  .in-game:has(.night-button):has(.strategy, .match, .ludo-match, .mancala-match) .topbar .brand { display: none; }
+}
+@media (min-width: 561px) and (max-width: 634px) and (max-height: 369px) {
+  .in-game:has(.night-button) .word-match .strategy-title h1 { font-size: 1rem; }
+  .in-game:has(.night-button) .topbar nav { gap: 5px; }
+}
+
+/* The full room roster is available in the header. Long names must never
+   cover the next player's marker, score, or controls. */
+.in-game:has(.night-button) :is(.ludo-player, .box-player, .ladders-player, .word-players > div,
+  .chess-player > span, .duel-player, .duel-player > div, .lines-player, .disc-name, .player) { min-width: 0; }
+.in-game:has(.night-button) :is(.ludo-player strong, .box-player strong, .ladders-player strong,
+  .lines-player strong, .chess-player strong, .player > span:nth-child(2), .word-players > div > span) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.in-game:has(.night-button) .word-players > div > span { display: block; }
+.in-game:has(.night-button) .word-players > div > span svg { display: inline; vertical-align: middle; margin-right: 2px; }
+
+/* The gold header button opens the same scores panel as the footer. While
+   playing, put the round and spectator labels in the available header space.
+   Keep the larger action below the final result for the next game. */
+@media (max-width: 1260px), (max-height: 840px) {
+  .in-game .night-after.live { margin: 0 auto 7px; height: 18px; font-size: .775rem; }
+  .in-game .night-after.live button { display: none; }
+  .in-game .night-after.live span { gap: 5px; }
+  .in-game .night-after.live svg { width: 14px; height: 14px; }
+}
+@media (max-width: 560px) and (max-height: 806px) {
+  .in-game:has(.night-after.live) :is(.strategy-title, .match-title, .ludo-title) p { display: none; }
+  .in-game:has(.strategy, .match, .ludo-match, .mancala-match) .night-after.live {
+    position: absolute;
+    left: var(--title-left);
+    top: calc(12px + var(--title-size));
+    margin: 0;
+    padding: 0;
+    gap: 9px;
+    color: var(--subtle);
+    font-size: clamp(.72rem, 3.3vw, .85rem);
+  }
+}
+@media (max-width: 560px) and (min-height: 500px), (max-width: 790px) and (min-height: 605px) {
+  .app-shell:has(.night-after):has(.word-match) { height: 100svh; }
+  .app-shell:has(.night-after.live) .word-match { padding-block: 10px; gap: 11px; }
+}
+@media (min-width: 561px) and (max-height: 604px) {
+  .in-game:has(.night-after.live):has(.strategy, .match, .ludo-match) .topbar { grid-area: 1 / 2; }
+  .in-game:has(.night-after.live):has(.strategy, .match, .ludo-match) .brand { font-size: 0; gap: 0; }
+  .in-game:has(.strategy, .match, .ludo-match) .night-after.live {
+    grid-area: 1 / 2;
+    place-self: center start;
+    margin: 9px 0 0 45px;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0;
+    height: auto;
+    pointer-events: none;
+  }
+}
+@media (min-width: 561px) and (max-height: 369px) {
+  .in-game:has(.night-after.live) .word-match .strategy-title { top: 6px; }
+  .in-game:has(.word-match) .night-after.live {
+    align-self: end;
+    margin: 0 0 0 43px;
+    flex-direction: row;
+    gap: 4px;
+    font-size: .715rem;
+    line-height: 1;
+  }
+  .in-game:has(.word-match) .night-after.live span:has(+ span) { font-size: 0; gap: 0; }
+}
+@media (min-width: 561px) and (max-height: 499px), (min-width: 675px) and (max-height: 568px) {
+  .in-game:has(.night-after.live) .mancala-match .strategy-title { top: 6px; left: 50%; transform: translateX(-50%); }
+  .in-game:has(.night-after.live) .mancala-match .strategy-title p { display: none; }
+  .in-game:has(.mancala-match) .night-after.live { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); }
+}
+@media (min-width: 561px) and (max-width: 1260px) and (min-height: 605px),
+       (min-width: 561px) and (min-height: 605px) and (max-height: 840px),
+       (max-width: 560px) and (min-height: 807px) {
+  .in-game:has(.night-after.live) :is(.strategy, .match, .ludo-match, .mancala-match) {
+    min-height: 0;
+    padding-block: 12px 10px;
+  }
+  .in-game:has(.night-after.live) .match { padding-top: 18px; }
+  .in-game:has(.night-after.live) .mancala-match { padding-top: 30px; }
+}
+@media (max-width: 674px) and (min-height: 807px) {
+  .in-game:has(.night-after.live) :is(.strategy, .ludo-match) { padding-block: 7px; gap: 13px; }
+}
+@media (max-width: 800px) and (min-width: 561px) and (min-height: 605px) {
+  .in-game:has(.night-after.live) .ludo-match { padding-block: 5px; gap: min(10px, var(--gap)); }
+}
+
+/* A completed round can offer both a rematch and a different game. Reserve
+   the last row for that choice, outside the board's absolute position. */
+@media (max-width: 1260px), (max-height: 840px) {
+  .in-game .night-after:not(.live) { gap: 6px 9px; font-size: .835rem; margin: 3px auto 9px; }
+  .in-game .night-after:not(.live) button { font-size: .844rem; min-height: 36px; padding: 6px 10px; gap: 5px; }
+  .in-game:has(.night-after:not(.live)) :is(.match, .ludo-match, .strategy) { min-height: 0; padding-bottom: 7px; }
+  .in-game:has(.night-after:not(.live)) .match :is(.turn, .match-actions) { margin-top: 5px; min-height: 0; }
+  .in-game:has(.night-after:not(.live)) .match-actions .pill { min-height: 40px; }
+}
+@media (max-width: 560px) and (max-height: 806px) {
+  .in-game:has(.night-after:not(.live)) :is(.match, .ludo-match) { min-height: calc(100svh - 102px); }
+  .in-game:has(.night-after:not(.live)) .match { padding-top: 12px; }
+  .in-game:has(.night-after:not(.live)) .ludo-match { --board: min(100vw - 18px, max(208px, 100svh - 334px)); }
+  .in-game:has(.night-after:not(.live)) .strategy { grid-template-rows: minmax(142px, 1fr) auto; }
+}
+@media (max-width: 560px) and (max-height: 499px) {
+  .in-game:has(.strategy):has(.night-after:not(.live)) { display: block; }
+  .in-game:has(.night-after:not(.live)) :is(.strategy, .ludo-match, .match) {
+    grid-template-rows: auto;
+    min-height: calc(100svh - 102px);
+    padding-block: 4px;
+  }
+  .in-game:has(.night-after:not(.live)) :is(.strategy-stage, .ludo-field, .match-body) {
+    width: min(100%, max(172px, 100svh - 121px));
+  }
+}
+@media (min-width: 561px) and (max-height: 604px) {
+  .in-game:has(.strategy, .match, .ludo-match) .night-after:not(.live) {
+    grid-area: 3 / 2;
+    align-self: start;
+    margin: 0 auto 8px;
+    padding: 0;
+    font-size: .76rem;
+  }
+  .in-game .night-after:not(.live) button { padding-inline: 7px; font-size: .76rem; }
+  .in-game:has(.night-after:not(.live)) :is(.strategy-stage, .ludo-field, .match-body) { top: min(50%, 50svh); }
+  .in-game:has(.night-after:not(.live)) .match .match-title { margin-bottom: 7px; }
+}
+@media (min-width: 561px) and (max-height: 335px) {
+  .in-game:has(.night-after:not(.live)) .match .match-title p { display: none; }
+  .in-game:has(.night-after:not(.live)) .strategy { padding-block: 0 3px; }
+  .in-game:has(.night-after:not(.live)) .secret-match .word-players { display: flex; }
+}
+@media (max-height: 640px) {
+  .in-game:has(.night-after:not(.live)) :is(.hang-keys, .vault-keyboard) { display: none; }
+}
+
+/* Keep the secret entry on screen above a phone's software keyboard. */
+.secret-match[data-keyboard] {
+  position: fixed;
+  inset: var(--visible-top) 0 auto;
+  height: var(--visible-height);
+  min-height: 0;
+  background: var(--paper);
+  z-index: 2;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  padding-block: 12px;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.secret-match[data-keyboard] :is(.strategy-title, .strategy-stage, .word-players, .strategy-tools) { display: none; }
+.secret-match[data-keyboard] .strategy-rail { width: min(100vw - 32px, 412px); margin: auto; }
+.secret-match[data-keyboard] .word-entry { gap: 12px; }

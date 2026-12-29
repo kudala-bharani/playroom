@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  Bot, Check, Copy, DoorOpen, Globe2, Link2, LoaderCircle, PartyPopper, Play,
+  Bot, DoorOpen, Eye, Globe2, LoaderCircle, PartyPopper, Play, SlidersHorizontal,
   RotateCcw, UsersRound, X, type LucideIcon,
 } from "lucide-react";
-import { games, isTableGame, type DiscGame, type GameId } from "../lib/local";
+import { games, isTableGame, isParty, type DiscGame, type GameId } from "../lib/local";
+import { canTimeTurn } from "../lib/gameOptions.js";
+import { Invite } from "./Invite";
 import { TableWaiting } from "./TableSetup";
-import { normalizeCode, type Room } from "../lib/online";
+import { normalizeCode, roomName, type Room, type PartyRoom, type NightCommand } from "../lib/online";
 import type { Difficulty } from "../lib/bot.js";
 import type { Game, Player } from "../lib/rules.js";
 import { Piece } from "./Board";
@@ -98,34 +100,38 @@ export function SoloDialog({ game, play, back }: {
   </>;
 }
 
-export function JoinDialog({ code, change, busy, error, submit }: {
-  code: string; change: (value: string) => void; busy: boolean; error: string; submit: () => void;
+export function JoinDialog({ code, change, busy, error, submit, watch }: {
+  code: string; change: (value: string) => void; busy: boolean; error: string; submit: (name:string) => void; watch:(name:string)=>void;
 }) {
+  const [name,setName]=useState("");
   const valid = code.length === 6;
   return (
-    <form className="join-form" onSubmit={e => { e.preventDefault(); if (valid && !busy) submit(); }}>
+    <><form className="join-form" onSubmit={e => { e.preventDefault(); if (valid && !busy) submit(name); }}>
       <h2 id="dialog-title">Join room</h2>
       <label htmlFor="invite-code">Enter the code your friend shared.</label>
       <input id="invite-code" autoComplete="off" autoCapitalize="characters" spellCheck={false}
         placeholder="ABC234" value={code} aria-label="Room code" enterKeyHint="go" readOnly={busy}
         aria-invalid={!!error} onChange={e => change(normalizeCode(e.target.value))}
         onPaste={e => { e.preventDefault(); change(normalizeCode(e.clipboardData.getData("text"))); }} />
+      <input className="join-name" value={name} maxLength={14} autoComplete="off" readOnly={busy}
+        placeholder="Your name (optional)" aria-label="Your name" onChange={e=>setName(e.target.value)}/>
       {error && <p role="alert">{error}</p>}
       <button disabled={!valid || busy} type="submit" className="pill dark wide">
         {busy ? <LoaderCircle className="spin" size={20}/> : <DoorOpen size={20}/>}
         {busy ? "Connecting…" : "Join room"}
       </button>
     </form>
+    <button className="text-button lower watch-instead" disabled={!valid || busy} onClick={()=>watch(name)}><Eye size={18}/>Watch instead</button></>
   );
 }
 
-export function Confirm({ restart, online, proceed, close, puzzle, secret }: {
-  restart: boolean; online: boolean; puzzle?: boolean; secret?: boolean; proceed: () => void; close: () => void;
+export function Confirm({ restart, online, proceed, close, puzzle, secret, keep, viewer }: {
+  restart: boolean; online: boolean; keep?:boolean; viewer?:boolean; puzzle?: boolean; secret?: boolean; proceed: () => void; close: () => void;
 }) {
   return <>
     <h2 id="dialog-title">{secret ? "Choose a new word?" : restart ? puzzle ? "New puzzle?" : "Restart round?" : online ? "Leave room?" : "Leave game?"}</h2>
     <p>{secret ? "The same player will choose again. Your scores stay the same." : restart && puzzle ? "Your current puzzle will be replaced. Your scores stay the same." : restart ? "The board will reset. Your scores stay the same." : online ?
-      "This will close the room for everyone." : "Your board and scores will be cleared."}</p>
+      keep ? viewer ? "Everyone else can stay in the room." : "The others will return to the room lobby. The group keeps its scores." : "This will close the room for everyone." : "Your board and scores will be cleared."}</p>
     <div className="confirm-row">
       <button className="pill light" onClick={close}>Keep playing</button>
       <button className="pill dark" onClick={proceed}>
@@ -153,25 +159,37 @@ export function Rules({ game, close }: { game: Game; close: () => void }) {
   </>;
 }
 
-export function Waiting({ room, cancel, reconnecting, fill, pending, error }: {
-  room: Room; cancel: () => void; reconnecting: boolean; fill: () => void; pending: boolean; error: string;
+function WaitingRules({room,manage,disabled}:{room:Room|PartyRoom;manage:(cmd:NightCommand)=>Promise<boolean>;disabled:boolean}) {
+  const {clock=0,limit=0}=room.rules ?? {};
+  const choice=(label:string,key:"clock"|"limit",options:number[])=>(
+    <fieldset disabled={disabled}>
+      <legend>{label}</legend>
+      <div className="segments">
+        {options.map(n=><button key={n} aria-pressed={room.rules?.[key]===n}
+          onClick={()=>void manage({action:"rules",clock,limit,[key]:n})}>
+          {key==="clock"?n?n+"s":"Off":n || "Open"}
+        </button>)}
+      </div>
+    </fieldset>
+  );
+  return <details className="waiting-rules">
+    <summary><SlidersHorizontal size={17}/>Game rules
+      <span>{clock?clock+"s · ":""}{limit?limit+" round"+(limit===1?"":"s"):"Open rounds"}</span>
+    </summary>
+    <div className="setup">
+      {canTimeTurn(room.game) && choice("Turn clock","clock",[0,15,30,60])}
+      {!!clock && <small className="rule-note">Running out of time loses the round.</small>}
+      {choice("Rounds","limit",[0,1,3,5])}
+    </div>
+  </details>;
+}
+
+export function Waiting({ room, cancel, reconnecting, fill, pending, error, manage }: {
+  manage:(cmd:NightCommand)=>Promise<boolean>;
+  room: Room|PartyRoom; cancel: () => void; reconnecting: boolean; fill: () => void; pending: boolean; error: string;
 }) {
   const table = "joined" in room;
   const remaining = table ? room.count - room.bots - room.joined : 1;
-  const [copied, setCopied] = useState("");
-  const [fallback, setFallback] = useState("");
-  const timeout = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timeout.current), []);
-  async function copy(kind: "code" | "link") {
-    const text = kind === "code" ? room.code : new URL(import.meta.env.BASE_URL + "?room=" + room.code, window.location.href).href;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(kind);
-      setFallback("");
-      window.clearTimeout(timeout.current);
-      timeout.current = window.setTimeout(() => setCopied(""), 2000);
-    } catch { setFallback(text); }
-  }
   return (
     <main className={table ? "waiting table-waiting" : "waiting"}>
       <section className="invite panel">
@@ -182,23 +200,24 @@ export function Waiting({ room, cancel, reconnecting, fill, pending, error }: {
           room.game === "sudoku" || room.game === "angle" || room.game === "quiz" ? " on " + room.position.level :
           room.game === "vault" ? " with a " + room.position.size + "-letter word" :
           room.game === "trails" ? " on a " + room.position.size + " × " + room.position.size + " grid" : ""}.</p>
-        <button className="room-code" aria-label={"Copy room code " + room.code} onClick={() => copy("code")}>
-          <strong>{room.code}</strong>{copied === "code" ? <Check/> : <Copy/>}
-        </button>
-        <button className="pill dark wide" onClick={() => copy("link")}>
-          {copied === "link" ? <Check size={20}/> : <Link2 size={20}/>}
-          {copied === "link" ? "Link copied" : "Copy invite link"}
-        </button>
-        <span className="sr-only" role="status">{copied === "code" && "Code copied"}</span>
-        {fallback && <label className="copy-fallback">Select and copy to share
-          <input aria-label="Copy manually" readOnly value={fallback} onFocus={e => e.target.select()}/>
-        </label>}
-        {table && <TableWaiting room={room} fill={fill} busy={pending || reconnecting}/>}
+        <Invite code={room.code}/>
+        {table && (isParty(room.game) ? <div className="party-lineup">
+          <div className="lineup">{room.occupied.map((taken,i)=>
+            <span key={i} className={taken?"":"vacant"}>{room.botSeats.includes(i+1)?"Bot":taken?roomName(room,i+1,true,"Player "+(i+1)):"Open"}</span>)}</div>
+          {room.game!=="sketch" && room.joined>=2 && room.count-room.joined<=3 && room.seat===1 &&
+            <button className="pill light wide fill-seats" onClick={fill} disabled={pending || reconnecting}><Bot size={19}/>Fill open seats with bots</button>}
+        </div> : <TableWaiting room={room as import("../lib/online").TableRoom} fill={fill} busy={pending || reconnecting}/>)}
+        {room.night?.host===room.night?.me && room.night && !isParty(room.game) &&
+          <WaitingRules room={room} manage={manage} disabled={pending || reconnecting}/>}
         <div className="wait-label" role="status">
           <LoaderCircle className="spin" size={19}/>
           {reconnecting ? "Reconnecting…" : table ?
             "Waiting for " + remaining + (remaining === 1 ? " player…" : " players…") : "Waiting for your friend…"}
         </div>
+        {!room.seat && room.night && <button className="pill light wide join-game"
+          disabled={pending || reconnecting} onClick={()=>void manage({action:"role",watch:false})}>
+          <DoorOpen size={18}/>Join game
+        </button>}
         {error && <p role="alert">{error}</p>}
         <button className="text-button" onClick={cancel} disabled={pending}>
           {room.seat === 1 ? "Close room" : "Leave room"}

@@ -7,6 +7,18 @@ import "./styles";
 // library chunk can be retried without losing the room URL or seat.
 const Playroom = lazy(() => import("./page"));
 
+// Only the installed app downloads the full catalogue. In a normal browser
+// tab the dictionary, workers and party screens stay on demand.
+if (import.meta.env.PROD && "serviceWorker" in navigator &&
+    (window.matchMedia("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?:boolean }).standalone)) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register(import.meta.env.BASE_URL + "offline.js", {
+      scope: import.meta.env.BASE_URL,
+    }).catch(() => { /* Game play still works online if storage is unavailable. */ });
+  }, { once: true });
+}
+
 class LoadingBoundary extends Component<{ children: ReactNode }> {
   state = { failed: false };
   static getDerivedStateFromError() {

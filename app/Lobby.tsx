@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef } from "react";
-import { ALargeSmall, Clock3, Dices, Heart, Joystick, LayoutGrid, Play, Puzzle, Sparkles, UsersRound } from "lucide-react";
+import { seatLimit } from "../lib/gameOptions.js";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ALargeSmall, Clock3, Dices, DoorOpen, Heart, Joystick, LayoutGrid, PartyPopper, Play, Puzzle, Sparkles, UsersRound } from "lucide-react";
 import { GameArt, TitleArt } from "./Art";
-import { games, isDiscGame, isPackGame, isTableGame, type GameId } from "../lib/local";
+import { games, isDiscGame, isPackGame, isParty, type GameId } from "../lib/local";
 
-const icons = { All: LayoutGrid, New: Sparkles, Board: Dices, Words: ALargeSmall, Puzzles: Puzzle, Arcade: Joystick };
+const icons = { All: LayoutGrid, New: Sparkles, Party: PartyPopper, Board: Dices, Words: ALargeSmall, Puzzles: Puzzle, Arcade: Joystick };
 export type Category = keyof typeof icons;
 const categories = Object.keys(icons) as Category[];
 export function categoryFromURL(params: URLSearchParams): Category {
@@ -14,8 +15,11 @@ export function categoryURL(selection: Category) {
   return import.meta.env.BASE_URL + (selection === "All" ? "" : "?category=" + selection.toLowerCase());
 }
 
-const all = Object.keys(games) as GameId[];
+const catalog = Object.keys(games) as GameId[];
+const classics = catalog.filter(game => !isParty(game));
+const all = [...classics.slice(0,5), ...catalog.filter(isParty), ...classics.slice(5)];
 const section = {
+  sketch:"Party", trivia:"Party", signal:"Party", sync:"Party",
   tic: "Board", four: "Board", ludo: "Board", chess: "Board", boxes: "Board", mancala: "Board",
   memory: "Puzzles", snake: "Arcade", sudoku: "Puzzles", vault: "Words", trails: "Words",
   ladders: "Board", hangman: "Words", merge: "Puzzles", angle: "Puzzles", quiz: "Puzzles",
@@ -27,12 +31,24 @@ type Props = {
   change: (category: Category) => void;
   choose: (game: GameId) => void;
   returnPoint: number;
+  recent: string | null;
+  rejoin: (code: string) => void;
 };
 
-export function Lobby({ category, change, choose, returnPoint }: Props) {
+export function Lobby({ category, change, choose, returnPoint, recent, rejoin }: Props) {
   const visible = category === "New"
-    ? [...all.filter(isDiscGame), ...all.filter(game => isPackGame(game) && !isDiscGame(game))]
+    ? [...all.filter(isParty), ...all.filter(isDiscGame), ...all.filter(game => isPackGame(game) && !isDiscGame(game))]
     : all.filter(game => category === "All" || section[game] === category);
+  const [offline, setOffline] = useState(!navigator.onLine);
+  useEffect(() => {
+    const changed = () => setOffline(!navigator.onLine);
+    window.addEventListener("online", changed);
+    window.addEventListener("offline", changed);
+    return () => {
+      window.removeEventListener("online", changed);
+      window.removeEventListener("offline", changed);
+    };
+  }, []);
   const scroll = useRef(returnPoint);
   useLayoutEffect(() => {
     // Reopen a long collection where the player left it on a phone.
@@ -42,7 +58,11 @@ export function Lobby({ category, change, choose, returnPoint }: Props) {
     <main className="lobby">
       <section className="welcome" aria-labelledby="welcome">
         <h1 id="welcome">Pick a game<TitleArt /></h1>
-        <p>Play solo, side by side, or online with friends.</p>
+        {offline ? <p role="status">Offline · Play solo or on this device</p> : recent ?
+          <button className="welcome-rejoin pill light" onClick={()=>rejoin(recent)}>
+            <DoorOpen size={18}/>Rejoin room {recent}
+          </button> :
+          <p>Play solo, side by side, or online with friends.</p>}
       </section>
       <div className="game-filter" role="group" aria-label="Filter games">
         {categories.map(name => {
@@ -57,14 +77,14 @@ export function Lobby({ category, change, choose, returnPoint }: Props) {
         {visible.map(game =>
           <button className={"game-card card-" + game} onClick={() => choose(game)} key={game}
             aria-label={`Play ${games[game].title}`} aria-haspopup="dialog"
-            aria-description={`1–${isTableGame(game) || game === "hangman" ? 4 : 2} players, ${games[game].time}`}>
+            aria-description={`1–${seatLimit(game)} players, ${games[game].time}`}>
             <span className="game-face">
               <GameArt game={game} />
               <span className="card-info">
                 <span className="card-copy">
                   <strong>{games[game].title}</strong>
                   <span className="card-meta">
-                    <UsersRound /> 1–{isTableGame(game) || game === "hangman" ? 4 : 2} players <i /> <Clock3 /> <span>{games[game].time}</span>
+                    <UsersRound /> 1–{seatLimit(game)} players <i /> <Clock3 /> <span>{games[game].time}</span>
                   </span>
                 </span>
                 <span className="play-pill" aria-hidden><Play fill="currentColor" size={18}/></span>

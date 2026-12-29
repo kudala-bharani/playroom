@@ -40,8 +40,8 @@ export default function WordMatch({ options, room, send, progress, ...actions }:
   const title = closed ? "Room closed" : done ?
     solo ? game === "trails" ? "All words found!" : winner ? "Vault opened!" : "Out of guesses" :
       draw ? "It’s a tie!" : room && won ? "You win!" : playerName(winner, room) + " wins!" :
-    room ? mine ? "Your turn" : "Friend’s turn" : "Player " + turn + "’s turn";
-  const id = room ? room.code + "." + room.seat + "." + round :
+    room && mine ? "Your turn" : playerName(turn,room) + "’s turn";
+  const id = room ? [room.code,room.night?.stage,room.seat,round].join(".") :
     options!.mode + "." + round + "." + (position?.game === "vault" ? position.answer : position!.board.join(""));
   useMoveSound(moves.length, won, game === "trails" || !!view.marks.at(-1)?.includes(2));
   useEffect(() => {

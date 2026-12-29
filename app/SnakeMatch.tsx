@@ -1,3 +1,4 @@
+import { useRunControls } from "./useRunControls";
 import { useRecord } from "./useRecord";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Apple, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleHelp, Pause, Play, RotateCcw, Trophy } from "lucide-react";
@@ -79,7 +80,7 @@ export function SnakeMatch({ local, room, tick, send, ...actions }: Props) {
     return () => window.clearTimeout(id);
   }, [running, run.ticks, pace]);
 
-  const key = useEffectEvent((e: KeyboardEvent) => {
+  useRunControls((e) => {
     if (actions.obscured || e.altKey || e.metaKey || e.ctrlKey || e.defaultPrevented) return;
     if (e.key === " " || e.key === "Escape" && running) {
       if (e.key === " " && e.target instanceof Element && e.target.closest("button:not(.snake-toggle,.steer)")) return;
@@ -91,22 +92,7 @@ export function SnakeMatch({ local, room, tick, send, ...actions }: Props) {
       e.preventDefault();
       if (!e.repeat) steer(dir);
     }
-  });
-  useEffect(() => {
-    const press = (event: KeyboardEvent) => key(event);
-    const pause = () => setActive(null);
-    const hidden = () => { if (document.hidden) pause(); };
-    window.addEventListener("keydown", press);
-    window.addEventListener("blur", pause);
-    window.addEventListener("pagehide", pause);
-    document.addEventListener("visibilitychange", hidden);
-    return () => {
-      window.removeEventListener("keydown", press);
-      window.removeEventListener("blur", pause);
-      window.removeEventListener("pagehide", pause);
-      document.removeEventListener("visibilitychange", hidden);
-    };
-  }, []);
+  }, () => setActive(null));
 
   const previous = useRef({ seat, score: run.score, over: run.over, finished });
   useEffect(() => {
@@ -122,13 +108,16 @@ export function SnakeMatch({ local, room, tick, send, ...actions }: Props) {
     solo ? run.won ? "Board cleared!" : "Game over" : draw ? "It’s a tie!" : room && won ? "You win!" : playerName(winner, room) + " wins!" :
     run.over ? "Run complete" : handoff ? "Player " + seat + " is up" : ready && run.ticks ? "Paused" :
     solo ? running ? "Keep going!" : "Ready to play?" : room ? running ? "Your run" : "Ready to race?" : "Player " + seat + "’s run";
+  const touch = window.matchMedia("(pointer: coarse)").matches;
   const detail = message || (finished ? solo ? run.won ? "You ate every apple." : run.crash >= 0 ? "You bumped into your tail." : "You hit the wall." :
     draw ? "Both players scored " + run.score + "." : "Final score  " + runs[0].score + " – " + runs[1].score :
     run.over ? backlog ? "Saving your score…" : watching ? "Watching your friend’s run." : "Waiting for your friend…" :
     handoff ? "Pass the device to Player " + seat + "." : ready && run.ticks ? "Resume when you’re ready." :
-    !solo && other.over ? "Score " + (other.score + 1) + " to win." : "Use arrow keys, WASD or swipe.");
+    !solo && other.over ? "Score " + (other.score + 1) + " to win." :
+    touch ? "Swipe or tap the arrows to steer." : "Use arrow keys, WASD or swipe.");
   const label = closed || finished ? "" : watching ? "Friend’s run" : run.over ? "Run complete" :
-    !ready ? "" : run.ticks ? "Paused" : handoff ? "Player " + seat : "Tap or press Space to start";
+    !ready ? "" : run.ticks ? "Paused" : handoff ? "Player " + seat :
+    touch ? "Tap to start" : "Tap or press Space to start";
   const points: [number, number] = [runs[0].score, runs[1].score];
   points[seat-1] = run.score;
   const done = runs.map(r => r.over);

@@ -1,3 +1,4 @@
+import { roomName } from "../lib/online";
 import { useState } from "react";
 import { CircleHelp, HandCoins, MoveRight, RotateCcw, Trophy, Undo2 } from "lucide-react";
 import { stepMancala } from "../lib/mancala.js";
@@ -36,12 +37,12 @@ export function MancalaMatch(props: Props) {
   const solo = local?.mode === "solo";
   const seat = room?.seat ?? (solo ? 1 : 0);
   const near = seat || 1;
-  const names = [1,2].map(i=>i === seat ? "You" : solo ? "Computer" : "Player " + i);
+  const names = [1,2].map(i=>room ? roomName(room,i,true,"Player "+i) : i === seat ? "You" : solo ? "Computer" : "Player " + i);
   const closed = room?.status === "closed" || expired;
   const won = !!winner && !closed && (!seat || seat === winner);
   const frame = useSowing(position, round, won);
   const turn = frame?.turn ?? position.turn;
-  const mine = !seat || turn === seat;
+  const mine = (!seat && !room) || turn === seat;
   const finished = !frame && (!!winner || draw);
   const enabled = !frame && mine && !closed && !finished && !pending && !reconnecting;
   const celebrate = finished && won;
@@ -55,7 +56,7 @@ export function MancalaMatch(props: Props) {
   const detail = closed ? room?.left ? names[room.left-1] + " left the game" : "Start a new room to continue" :
     reconnecting ? "Reconnecting…" : error || (
       finished ? waiting ? "Waiting for a rematch" : room?.rematch.some(Boolean) ? "Rematch requested" :
-        Math.max(board[6],board[13]) + "–" + Math.min(board[6],board[13]) + " stones" :
+        room?.timedOut ? "Time’s up" : Math.max(board[6],board[13]) + "–" + Math.min(board[6],board[13]) + " stones" :
       pending ? "Sending move…" : away ? "Waiting for "+active+" to reconnect" :
       frame ? frame.next >= 0 ? "Sowing stones…" : captured ? "Capturing "+captured+" stones!" : "Last stone" :
       hint ? hint.captured ? "Capture "+hint.captured+" stones" : hint.extra ? "Land in your store • Go again" :

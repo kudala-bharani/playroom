@@ -1,3 +1,5 @@
+import { ScoresButton } from "./Strategy";
+import { roomName } from "../lib/online";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Bot, CircleHelp, Globe2, LayoutGrid, RotateCcw, Trophy, Undo2, UsersRound } from "lucide-react";
 import { Board, Piece } from "./Board";
@@ -66,9 +68,9 @@ export function Match({ local, room, pending, reconnecting, expired, error, move
   const ended = !!winner || draw;
   const seat = room?.seat ?? 1;
   const closed = room?.status === "closed" || expired;
-  const names = room ? (seat === 1 ? ["You", "Friend"] : ["Friend", "You"]) :
+  const names = room ? [roomName(room,1),roomName(room,2)] :
     solo ? ["You", "Computer"] : ["Player 1", "Player 2"];
-  const offline = room && !room.online[2 - seat];
+  const offline = room && !!seat && !room.online[2 - seat];
   const mine = !room && !solo || turn === seat;
   const voted = room?.rematch[seat-1];
   const otherVoted = room?.rematch[2-seat];
@@ -82,6 +84,7 @@ export function Match({ local, room, pending, reconnecting, expired, error, move
   if (solo && turn === 2) status = "Computer is thinking…";
   if (winner) status = myWin ? "You win!" : names[winner - 1] + " wins!";
   if (draw) status = "It’s a draw!";
+  if (room?.timedOut) status += " Time’s up.";
   if (room && pending && !ended) status = "Sending move…";
   if (reconnecting && !closed) status = "Reconnecting…";
   if (closed && !ended) status = expired ? "Room expired" : room?.left === seat ? "Room closed" : "Your friend left";
@@ -141,7 +144,7 @@ export function Match({ local, room, pending, reconnecting, expired, error, move
       )}
       <div className="match-actions">
         {closed ? <button className="pill dark" onClick={home}><LayoutGrid size={19}/> All games</button>
-        : ended ? (
+        : ended ? room && (!seat || room.seriesOver || room.needsLineup) ? <ScoresButton room={room} open={again}/> : (
           <button className="pill dark" onClick={again} disabled={pending || voted || reconnecting}>
             <RotateCcw size={20}/>{room ? (voted ? "Rematch requested" : otherVoted ? "Accept rematch" : "Rematch") : "Play again"}
           </button>

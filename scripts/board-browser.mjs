@@ -48,9 +48,18 @@ async function open(phone=false, motion=false) {
       if ("cards" in position || "moves" in position || position.faces.some((face,i)=>
           (face>=0) !== (!!position.owners[i] || position.open.includes(i)))) errors.push("Private card data in room response");
     }
-    if (!res.ok()) return;
     const prior = rooms.get(p);
-    if (r && (!prior || prior.code!==r.code || r.version>=prior.version)) rooms.set(p,r);
+    if (r?.unchanged) {
+      if (prior?.night && prior.version===r.version) {
+        const members=prior.night.members.map((m,i)=>({...m,online:r.members[i]}));
+        const online=prior.online.map((_,i)=>prior.botSeats?.includes(i+1) ||
+          !!members.find(m=>m.id===prior.night.seats[i])?.online);
+        rooms.set(p,{...prior,night:{...prior.night,members},online});
+      }
+      return;
+    }
+    // A retried move may encounter the committed board as a conflict response.
+    if (r?.game && (!prior || prior.code!==r.code || r.version>=prior.version)) rooms.set(p,r);
   });
   await p.addInitScript(()=>{
     Object.defineProperty(window,"AudioContext",{value:undefined});
@@ -62,7 +71,7 @@ async function home(p) {
   await p.goto(base);
   await btn(p,"Enable sound").waitFor();
   await p.evaluate(()=>document.fonts.ready);
-  assert.deepEqual(await p.locator(".game-card strong").allTextContents(), ["Tic-Tac-Toe","Four in a Row","Ludo","Chess","Dots & Boxes","Mancala","Memory Match","Snake","Sudoku","Word Vault","Word Trails","Snakes & Ladders","Hangman","Merge 2048","Angle Quest","Brain Blitz","Wild Lines","Road Rally","Checkers","Reversi"]);
+  assert.deepEqual(await p.locator(".game-card strong").allTextContents(), ["Tic-Tac-Toe","Four in a Row","Ludo","Chess","Dots & Boxes","Sketch Relay","Trivia Pop","Odd Signal","In Sync","Mancala","Memory Match","Snake","Sudoku","Word Vault","Word Trails","Snakes & Ladders","Hangman","Merge 2048","Angle Quest","Brain Blitz","Wild Lines","Road Rally","Checkers","Reversi"]);
 }
 async function select(p,title,mode) {
   await btn(p,"Play "+title).click();

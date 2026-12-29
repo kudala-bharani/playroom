@@ -1,3 +1,4 @@
+import { roomName } from "../lib/online";
 import { useEffect, useMemo, useState } from "react";
 import { CircleHelp, Plus, RotateCcw, Undo2 } from "lucide-react";
 import { previousDiscTurn } from "../lib/discLocal.js";
@@ -35,7 +36,7 @@ export default function PackMatch({ options, room, play: send, progress, ...acti
   const { round, scores } = room ?? match!;
   const view = useMemo(() => room?.position ?? publicBoard(match!.position), [room?.position, match]);
   const { winner, draw, moves, turn, game } = view;
-  const id = room ? room.code + "." + room.seat + "." + round : match!.id;
+  const id = room ? [room.code,room.night?.stage,room.seat,round].join(".") : match!.id;
   const puzzle = isBrainGame(game);
   const secret = view.game === "hangman" && "phase" in view ? view : null;
   const locked = !!secret && secret.phase !== "setting";
@@ -57,8 +58,8 @@ export default function PackMatch({ options, room, play: send, progress, ...acti
       room?.rematch[room.seat-1] ? "Waiting for the other players…" :
       room?.rematch.some(Boolean) ? "Play again?" : "");
   function name(seat: number) {
-    if (game === "ladders") return seatName(seat, room?.seat ?? (solo ? 1 : 0), botSeats);
-    if (room) return seat === room.seat ? "You" : "Friend";
+    if (game === "ladders") return room && !botSeats.includes(seat) ? roomName(room,seat,true,"Player "+seat) : seatName(seat, room?.seat ?? (solo ? 1 : 0), botSeats);
+    if (room) return roomName(room,seat);
     if (solo) return seat === 1 ? "You" : "Computer";
     return "Player " + seat;
   }

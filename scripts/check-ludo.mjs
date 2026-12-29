@@ -32,9 +32,10 @@ async function open(phone = false, rolls = [], motion = false) {
     if (!req.url().startsWith(base)) errors.push("Unexpected external request");
   });
   p.on("response", async response => {
-    if (response.url() !== base + "api/rooms" || !response.ok()) return;
-    const state = await response.json().catch(() => null);
-    if (state && state.version >= (rooms.get(p)?.version ?? 0)) rooms.set(p, state);
+    if (response.url() !== base + "api/rooms") return;
+    const message = await response.json().catch(() => null);
+    const state = response.ok() ? message : message?.room;
+    if (state?.game && state.version >= (rooms.get(p)?.version ?? 0)) rooms.set(p, state);
   });
   p.on("close", () => { pages.delete(p); rooms.delete(p); });
   await p.addInitScript(faces => {

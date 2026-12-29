@@ -1,3 +1,4 @@
+import { useRunControls } from "./useRunControls";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, Flag, Heart, Pause, Play, Star, Trophy } from "lucide-react";
 import { rallyMs, rallyRow, rallyTick, RALLY_LIVES, RALLY_ROWS, RALLY_STEPS, type RallyRun, type RallySpeed } from "../lib/rally.js";
@@ -131,6 +132,8 @@ function Road({ live, ready, driving, watching, label, start, steer }: {
   </div>;
 }
 
+export { Road as RallyBoard };
+
 export function RallyMatch(props: RaceControls & { room:RallyRoom | null, speed:RallySpeed }) {
   const { room,speed } = props;
   const session = useRaceSession({ game:"rally",speed }, props);
@@ -166,7 +169,7 @@ export function RallyMatch(props: RaceControls & { room:RallyRoom | null, speed:
     return () => window.clearTimeout(timer);
   },[driving,interval,run.ticks]);
 
-  const onKey = useEffectEvent((e:KeyboardEvent) => {
+  useRunControls((e) => {
     if (session.paused || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
     const key = e.key.toLowerCase();
     const delta = key==="arrowleft" || key==="a" ? -1 : key==="arrowright" || key==="d" ? 1 : 0;
@@ -178,22 +181,7 @@ export function RallyMatch(props: RaceControls & { room:RallyRoom | null, speed:
       e.preventDefault();
       if (!e.repeat) toggle();
     }
-  });
-  useEffect(() => {
-    const press = (event:KeyboardEvent) => onKey(event);
-    const pause = () => setDriver("");
-    const hidden = () => { if (document.hidden) pause(); };
-    window.addEventListener("keydown",press);
-    window.addEventListener("blur",pause);
-    window.addEventListener("pagehide",pause);
-    document.addEventListener("visibilitychange",hidden);
-    return () => {
-      window.removeEventListener("keydown",press);
-      window.removeEventListener("blur",pause);
-      window.removeEventListener("pagehide",pause);
-      document.removeEventListener("visibilitychange",hidden);
-    };
-  },[]);
+  }, () => setDriver(""));
 
   const previous = useRef({ key,stars:run.stars,lives:run.lives,won });
   useEffect(() => {
@@ -209,11 +197,13 @@ export function RallyMatch(props: RaceControls & { room:RallyRoom | null, speed:
   const title = session.title && !(handoff && driving) ? session.title :
     done ? won ? "Finish line!" : "Out of hearts" : driving ? solo ? "On the road" : "Player " + seat + "’s run" :
     run.ticks ? "Paused" : "Ready to race?";
+  const touch = window.matchMedia("(pointer: coarse)").matches;
   const detail = session.detail && !(handoff && driving) ? session.detail :
     done ? run.stars + " stars in " + Math.floor(run.ticks/RALLY_STEPS) + " rows." :
     other.over ? run.score > other.score ? "You’re in the lead!" : "Score " + (other.score + 5) + " to win." :
     ready && run.ticks ? "Resume when you’re ready." :
-    driving ? "Collect stars and dodge traffic." : "Tap either side, swipe or use A and D.";
+    driving ? "Collect stars and dodge traffic." :
+    touch ? "Tap either side or swipe to steer." : "Tap either side, swipe or use A and D.";
   const label = closed || done ? "" : watching ? "Friend’s run" : !ready ? "" :
     run.ticks ? "Paused" : handoff ? "Player " + seat : "Tap to start";
   return <main className="strategy arcade rally-match">

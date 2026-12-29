@@ -2,6 +2,9 @@
 
 [Play now](https://kudala-bharani.github.io/playroom/) · [Back to the README](../README.md)
 
+[Online rooms](#online-rooms) · [Timers and series](#timers-and-series)
+
+- **Party**  [Sketch Relay](#sketch-relay) · [Trivia Pop](#trivia-pop) · [Odd Signal](#odd-signal) · [In Sync](#in-sync)
 - **Board**  [Tic-Tac-Toe](#tic-tac-toe) · [Four in a Row](#four-in-a-row) · [Ludo](#ludo) · [Chess](#chess) · [Dots & Boxes](#dots--boxes) · [Mancala](#mancala) · [Snakes & Ladders](#snakes--ladders) · [Wild Lines](#wild-lines) · [Checkers and Reversi](#checkers-and-reversi)
 - **Words**  [Word Vault](#word-vault) · [Word Trails](#word-trails) · [Hangman](#hangman)
 - **Puzzles**  [Memory Match](#memory-match) · [Sudoku](#sudoku) · [Merge 2048](#merge-2048) · [Angle Quest](#angle-quest) · [Brain Blitz](#brain-blitz)
@@ -9,15 +12,64 @@
 
 ## Playing
 
-- **Solo** lets you solve puzzles, set personal records and face computer opponents. Ludo, Dots & Boxes, Memory Match and Snakes & Ladders allow up to three bots.
-- **Same device** lets two people take turns on one screen. Ludo, Dots & Boxes, Memory Match and Snakes & Ladders can seat up to four people, with bots available for spare seats. Hangman allows two to four people to play together.
-- **Play online** creates a room for you and a friend. Ludo, Dots & Boxes, Memory Match and Snakes & Ladders support two to four people with optional bots. Hangman supports two to four human players. Share the six-character code or copy the invitation link. A guest can open the link or paste a code or URL into **Join room**.
-- **Play again** keeps scores and rotates the starter each round in turn-based matches. In a room all human players vote to play again.
-- **Controls** include mouse, touch and keyboard. Use the arrow keys to navigate a board. Enter or Space selects and Escape closes a dialog. Ludo also supports Space to roll when focus is on the page. The speaker button sets sound for all games.
+Play a solo challenge, face bots, or choose **Play online**. To share one screen, pick **Two players** or **Same device**. Pass the device when the game asks. Private prompts stay covered until the next player is ready.
 
-## Rooms for two to four players
+| Seats | Games | Who can play |
+| --- | --- | --- |
+| 2–8 | Trivia Pop, In Sync | Up to 4 on one device, optional bots |
+| 3–8 | Odd Signal | Up to 4 on one device. Add a bot if there are just two of you |
+| 2–8 | Sketch Relay | Up to 4 on one device, people only |
+| 2–4 | Ludo, Dots & Boxes, Memory Match, Snakes & Ladders | Optional bots |
+| 2–4 | Hangman | People only |
+| 2 | All other games | You and a friend |
 
-Ludo, Dots & Boxes, Memory Match and Snakes & Ladders start once everyone joins. With at least two people present, the host can fill remaining seats with bots. A guest leaving the waiting room frees their seat without moving the other players. Closing the room as host or leaving an active room ends the game for everyone. Refreshing a tab restores its seat.
+On a phone, tap, drag, or swipe to play. Rotating the screen pauses Snake and Road Rally. On most boards, use the arrow keys to move and Enter or Space to select. Escape closes a dialog. The speaker button sets sound for all games.
+
+## Online rooms
+
+### Quick match
+
+Pick a game and choose **Play online**. Send the invite link or six-character code. For friends in the same room, open the QR code next to the copy button. Friends can open the link or paste either into **Join room**. The game starts when the seats fill. In games that allow bots, the host can fill open seats once a friend joins. Party games allow up to three bots. If a player leaves a quick match in progress, that match closes.
+
+### Game night
+
+Choose **Game night** and **Create room** to invite everyone before choosing a game. In the lobby, tap a game to suggest it to the host. Tap again to withdraw your suggestion. The host picks a game or tries **Surprise me**, then selects at least two people to play.
+
+- Up to eight people can join each room, including spectators. Choose **Watch instead** when joining, or **Watch only** in the lobby. While a quick match is waiting, a spectator can choose **Join game** to take an open seat. Anyone outside the lineup can follow along. In Snake, Road Rally, and Merge 2048, spectators see both boards live.
+- Open **Room** to rename yourself, see recent games, or select **Sit out next**. Sitting out cancels your rematch request. Choose **Play next** to make yourself available to the host again.
+- **Play again** starts a rematch when all human players agree. The host can choose **Change game** to keep the link and standings. Standings track wins and ties for first place across games. Switching mid-round ends that round without a score.
+- Refresh the same tab to return to your place. If a player leaves a game night, the others return to the lobby. If the host goes offline, another player can take over. The host can use **Clear spot** in the lobby to free an offline member’s place.
+- Keep the invite within your group. Anyone with the code can join while there is space. Rooms expire after two hours of inactivity.
+
+## Timers and series
+
+- Online, the host picks rules when setting up a game night or opens **Game rules** while waiting for a quick match to start. Outside the Party category, leave rounds **Open** or choose 1, 3, or 5 rounds. A draw counts toward the limit.
+- Tic-Tac-Toe, Four in a Row, Chess, Checkers, Reversi, Mancala, and Wild Lines have an optional turn clock of 15, 30, or 60 seconds. Running out of time loses the round.
+- Party games have their own length, difficulty, and timer settings. Sketch Relay offers 30, 60, or 90 seconds. The others offer 15, 30, or 60 seconds. Choose **Off** to play without a timer.
+
+## Sketch Relay
+
+- Choose 1–3 cycles. Each player draws once per cycle. Reveal your secret word and draw it without letters or numbers. You can swap the word once before the first stroke.
+- Online, friends see the drawing as it happens. On one device, choose **Pass drawing** when finished. Each guesser gets three tries. Easy shows the category and first letters, Medium gives the category, and Hard shows only word lengths.
+- The first correct guess earns the artist two points. The solver earns three points on their first try or two on a later try. Save the drawing after the reveal with **Save sketch**.
+- In solo play, trace the dotted pictures. Cover the outline and stay close to it. Aim for an average of at least 70%. A harder level calls for a closer match.
+- Draw with a finger, pen, or mouse. For keyboard drawing, focus the pad and use arrows to move. Hold Shift for fine steps. Press Space to lower or lift the pen.
+
+## Trivia Pop
+
+- Choose 5, 10, or 15 questions from 180 across three difficulty levels. Everyone answers the same question in private. Tap one of four choices or press 1–4. On a shared device, the timer starts when you uncover the question.
+- Each correct answer earns one point. A timeout earns zero. Compare everyone's choices and read the fact after each reveal. Try it alone or add bots.
+
+## Odd Signal
+
+- Play 1, 3, or 5 rounds with 3–8 seats online or 3–4 seats on one device, including bots. One player gets a different secret word. Nobody knows who it is. Harder levels use more closely related words.
+- Give a short clue without naming your word. Read the clues and vote for the player with the different word. You can vote for yourself.
+- A correct vote earns one point. With the odd word, you earn a bonus point if you gave a clue, voted, and every other player cast a vote that missed you.
+
+## In Sync
+
+- Choose 1, 3, or 5 rounds. Pick your favorite answer in secret, then predict how many **other** players will agree. Easy gives you two choices, Medium three, and Hard four.
+- Earn one point per match and one more for an exact prediction. If two friends pick your answer and you predicted two, you score three points. When playing with bots, look for patterns in their favorites.
 
 ## Tic-Tac-Toe
 
@@ -125,7 +177,7 @@ Both games support two players in a room or on one device. Solo players can pick
 - Choose White, Black or a random side against a bot. White moves first. Players swap colors each rematch.
 - Tap a piece to see its legal moves, then tap a destination. You can also drag pieces. Move your king two squares to castle. En passant and all four promotion choices are supported.
 - Flip the board, step through previous moves, or open the move history to see captured pieces and pick a position. Return to the latest position to keep playing. Local games support undo. In online rooms you can offer a draw or resign.
-- Checkmate wins. Stalemate, insufficient material, threefold repetition and the fifty-move rule produce automatic draws. The game has no clock.
+- Checkmate wins. Stalemate, insufficient material, threefold repetition and the fifty-move rule produce automatic draws. Online rooms can use the optional [turn clock](#timers-and-series).
 
 ## Dots & Boxes
 
@@ -135,7 +187,7 @@ Both games support two players in a room or on one device. Solo players can pick
 
 ## Ludo
 
-- A six brings a pawn from its yard to the starting star. You can also use a six to move a pawn already on the board.
+- Tap the die or press Space when the page has focus to roll. A six brings a pawn from its yard to the starting star. You can also use a six to move a pawn already on the board.
 - Follow the arrows clockwise. Select a glowing pawn to move it. Hover or focus to preview its path. If every legal move has the same origin, it happens automatically. A roll with no legal move passes the turn.
 - Pawns can share squares and pass one another. Landing on rivals returns all their pawns on that square to their yards. All stars, including starts, are safe.
 - Moving on a six, capturing, or reaching home earns another roll. A third consecutive six ends the turn without moving on that roll.

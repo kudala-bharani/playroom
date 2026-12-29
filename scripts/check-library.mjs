@@ -3,7 +3,8 @@ import { btn, home, join, leaveRoom, open, room, run, select, shot } from "./boa
 import { screens } from "./screen-sizes.mjs";
 
 const sections = {
-  New: ["checkers", "reversi", "ladders", "hangman", "merge", "angle", "quiz", "lines", "rally"],
+  Party: ["sketch", "trivia", "signal", "sync"],
+  New: ["sketch", "trivia", "signal", "sync", "checkers", "reversi", "ladders", "hangman", "merge", "angle", "quiz", "lines", "rally"],
   Board: ["tic", "four", "ludo", "chess", "boxes", "mancala", "ladders", "lines", "checkers", "reversi"],
   Words: ["vault", "trails", "hangman"],
   Puzzles: ["memory", "sudoku", "merge", "angle", "quiz"],
@@ -17,7 +18,7 @@ async function filter(p, name) {
   await p.locator(".game-filter [aria-pressed=true]").filter({hasText:name}).waitFor();
   const games = await p.locator(".game-card").evaluateAll(cards => cards.map(c => c.classList[1].slice(5)));
   assert.equal(new URL(p.url()).searchParams.get("category"), name==="All"?null:name.toLowerCase());
-  if (name==="All") assert.equal(games.length, 20);
+  if (name==="All") assert.equal(games.length, 24);
   else assert.deepEqual(games, sections[name]);
   assert.equal(await p.getByRole("status").first().textContent(), games.length+" games shown");
 }
@@ -75,7 +76,7 @@ async function layout(phone = false) {
   }
   await p.close();
   assert.deepEqual(issues, [], slug+" "+JSON.stringify(issues.slice(0,4)));
-  console.log("All 20 games and six filters fit",screens.length+extra.length, slug, "viewports.");
+  console.log("All 24 games and seven filters fit",screens.length+extra.length, slug, "viewports.");
 }
 
 async function hover() {
@@ -112,7 +113,7 @@ async function browse(phone=false) {
   for (const name of [...Object.keys(sections),"All","New"]) await filter(p,name);
   await p.reload();
   await p.locator(".group-new").waitFor();
-  assert.equal(await p.locator(".game-card").count(),9);
+  assert.equal(await p.locator(".game-card").count(),13);
   await btn(p,"Play Road Rally").scrollIntoViewIfNeeded();
   const before=await p.evaluate(()=>scrollY);
   await select(p,"Road Rally","solo");
@@ -120,7 +121,7 @@ async function browse(phone=false) {
   assert.equal(await p.evaluate(()=>scrollY),0);
   await btn(p,"All games").click();
   await p.locator(".game-grid").waitFor();
-  assert.equal(await p.locator(".game-card").count(), 9);
+  assert.equal(await p.locator(".game-card").count(), 13);
   assert(Math.abs(await p.evaluate(()=>scrollY)-before)<3,"Library restored its scroll position");
   assert.equal(new URL(p.url()).search,"?category=new");
   await filter(p,"All");
@@ -193,7 +194,7 @@ async function temporary() {
     });
     await home(p);
     const origin=p.url();
-    for (const game of sections.New) {
+    for (const game of sections.New.filter(game=>!sections.Party.includes(game))) {
       await p.goto(origin+"?game="+game+"&mode=local");
       await p.locator("."+game+"-match").waitFor();
       await btn(p,"Enable sound").waitFor();
@@ -255,7 +256,7 @@ async function guides() {
     const p=await open(phone);
     await home(p);
     const origin=p.url();
-    for (const game of sections.New) {
+    for (const game of sections.New.filter(game=>!sections.Party.includes(game))) {
       await p.goto(origin+"?game="+game+"&mode=local");
       await p.locator("."+game+"-match").waitFor();
       await p.waitForFunction(g=>sessionStorage.getItem("playroom."+g)!==null,game);

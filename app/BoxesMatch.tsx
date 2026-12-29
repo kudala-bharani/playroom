@@ -1,3 +1,4 @@
+import { roomName } from "../lib/online";
 import { CircleHelp, MousePointerClick, RotateCcw, SquareCheck, Trophy, Undo2 } from "lucide-react";
 import { canUndoBoxes, type LocalBoxes } from "../lib/boxesLocal";
 import type { BoxesRoom } from "../lib/online";
@@ -35,8 +36,8 @@ export function BoxesMatch(props:Props) {
   const solo = local?.mode === "solo";
   const seat = room?.seat ?? (solo ? 1 : 0);
   const botSeats = room?.botSeats ?? botPositions(count,bots);
-  const names = scores.map((_,i)=>seatName(i+1,seat,botSeats));
-  const mine = !botSeats.includes(turn) && (!seat || turn===seat);
+  const names = scores.map((_,i)=>room && !botSeats.includes(i+1) ? roomName(room,i+1,true,"Player "+(i+1)) : seatName(i+1,seat,botSeats));
+  const mine = !botSeats.includes(turn) && (!seat && !room || turn===seat);
   const closed = room?.status === "closed" || expired;
   const finished = !!winner || draw;
   const enabled = !closed && !finished && !pending && !reconnecting && mine;

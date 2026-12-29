@@ -1,3 +1,4 @@
+import { roomName } from "../lib/online";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpDown, Check, ChevronLeft, ChevronRight, CircleHelp, Flag, Handshake,
@@ -131,7 +132,7 @@ export function ChessMatch(props:Props) {
   const closePrompt = () => setPrompt(null);
   const solo = local?.mode === "solo";
   const self = room?.seat ?? (solo ? 1 : 0);
-  const names = room ? room.seat === 1 ? ["You","Friend"] : ["Friend","You"] : solo ? ["You","Bot"] : ["Player 1","Player 2"];
+  const names = room ? [roomName(room,1),roomName(room,2)] : solo ? ["You","Bot"] : ["Player 1","Player 2"];
   const side = (seat:number) => seat===starter ? "White" : "Black";
   const flipped = (!!self && self!==starter) !== flip;
   const closed = room?.status==="closed" || expired;
@@ -141,8 +142,8 @@ export function ChessMatch(props:Props) {
   const viewed = useMemo<ChessPosition>(() => ply === position.moves.length ? position :
     restoreChess({ game:"chess", starter, moves:position.moves.slice(0,ply) }) ?? position,[position,ply,starter]);
   const available = !pending && !reconnecting && !closed && !ended && !reviewing;
-  const mine = !self || turn === self;
-  const away = room && !room.online[2-room.seat] && !closed;
+  const mine = (!self && !room) || turn === self;
+  const away = room && !!self && !room.online[2-room.seat] && !closed;
   const offered = !!room?.offer && room.offer !== self;
   const win = !!winner && !closed && !reviewing;
   const celebrate = win && (!self || self === winner);
@@ -151,7 +152,7 @@ export function ChessMatch(props:Props) {
     reviewing ? "Reviewing moves" :
     winner ? winner === self ? "You win!" : names[winner-1]+" wins!" :
     draw ? "Draw!" : turn === self ? "Your turn" : names[turn-1]+"’s turn";
-  const result = room?.ending === "agreement" ? "Draw agreed" : room?.ending === "resign" ? "By resignation" : outcomes[position.reason];
+  const result = room?.timedOut ? "Time’s up" : room?.ending === "agreement" ? "Draw agreed" : room?.ending === "resign" ? "By resignation" : outcomes[position.reason];
   const detail = closed ? expired ? "Start a new game to continue" : "Your friend left the room" :
     reconnecting ? "Reconnecting…" : error || (
       reviewing ? "Move "+ply+" of "+moves.length :
@@ -188,7 +189,7 @@ export function ChessMatch(props:Props) {
         </section>
         <TurnNotice win={win} title={title} detail={detail} offline={!!away && !ended && !reviewing}/>
         {!closed && <Timeline key={round} ply={ply} san={san} captured={viewed.captured} change={changePly}/>}
-        {room && offered && available && <div className="draw-reply">
+        {room && !!self && offered && available && <div className="draw-reply">
           <button className="tool" onClick={() => act("accept")}><Check/>Accept draw</button>
           <button className="tool" onClick={() => act("decline")}><X/>Decline</button>
         </div>}
@@ -199,7 +200,7 @@ export function ChessMatch(props:Props) {
           {local && !ended && !reviewing && <button className="tool" disabled={!canUndoChess(local)} onClick={undo}><Undo2/>Undo</button>}
           {!closed && <button className="tool" onClick={() => setFlip(!flip)} aria-label="Flip board"><ArrowUpDown/>Flip</button>}
           {local && !ended && !reviewing && <button className="tool" onClick={again}><RotateCcw/>Restart</button>}
-          {room && !ended && !closed && !reviewing && <>
+          {room && !!self && !ended && !closed && !reviewing && <>
             {!offered && <button className="tool" disabled={!available} aria-label={room.offer ? "Withdraw offer" : "Offer draw"}
               title={room.offer ? "Withdraw offer" : "Offer draw"} onClick={() => room.offer ? act("decline") : setPrompt({kind:"draw",round})}>
               <Handshake/>{room.offer ? "Withdraw" : "Draw"}
