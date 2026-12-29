@@ -78,7 +78,7 @@ async function library() {
     await btn(p,"Close").tap();
   }
   await p.close();
-  console.log("All 24 games offer solo, shared-device and online play in five responsive layouts.");
+  console.log("All 30 games offer solo, shared-device and online play in five responsive layouts.");
 }
 
 async function layout() {

@@ -139,7 +139,7 @@ test('turn expiry is decided on the server once, ends a fixed series, never cred
   await send(f,host,take,'sync',{},404);
 });
 
-test('spectators can see all 24 games but cannot access hidden game state or take actions',async t=>{
+test('spectators can see all 30 games but cannot access hidden game state or take actions',async t=>{
   const f=fixture(t);
   const host=await create(f);
   const two=await join(f,host);
@@ -147,7 +147,7 @@ test('spectators can see all 24 games but cannot access hidden game state or tak
   let room=spectator;
   const games=['tic','four','ludo','chess','boxes','mancala','memory','snake','sudoku','vault','trails',
     'ladders','hangman','merge','angle','quiz','lines','rally','checkers','reversi',...partyGames];
-  assert.equal(games.length,24);
+  assert.equal(games.length,30);
   for(const game of games) {
     room=await pick(f,host,room,game,[1,2],{bots:game==='signal'?1:0,clock:canTimeTurn(game)?60:0});
     let w=await send(f,spectator,room);
@@ -322,7 +322,7 @@ test('quick room rules are editable only by the host before play, and timeout vo
   assert.equal(stale.status,'ended');
 });
 
-test('eight members share one link through all four party games, concurrent submissions and rotations back to a pair',async t=>{
+test('eight members share one link through all ten party games, concurrent submissions and rotations back to a pair',async t=>{
   const f=fixture(t);
   const host=await create(f);
   const joined=await Promise.all(Array.from({length:7},(_,i)=>join(f,host,'Guest '+(i+1))));
@@ -333,7 +333,7 @@ test('eight members share one link through all four party games, concurrent subm
   assert.equal(room.night.members.length,8);
   await send(f,host,room,'switch',{game:'ludo',players:ids},400);
   await send(f,host,room,'switch',{game:'trivia',players:ids,bots:1},400);
-  for (const game of ['sketch','sync','signal','trivia']) {
+  for (const game of [...partyGames.filter(id=>id!=='trivia'),'trivia']) {
     room=await pick(f,host,room,game,ids,{seconds:0});
     assert.equal(room.count,8);
     assert.equal(room.position.points.length,8);

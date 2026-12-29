@@ -1,6 +1,6 @@
 # Playroom
 
-**24 free browser games for 1–8 players.** Play solo, pass the screen, or invite friends online. Keep one room link for the whole game night. No ads, accounts, or downloads.
+**30 free browser games for 1–8 players.** Play solo, pass the screen, or invite friends online. Keep one room link for the whole game night. No ads, accounts, or downloads.
 
 **[Play now](https://kudala-bharani.github.io/playroom/)** · [Game guide](docs/games.md) · [Run locally](#run-locally) · [Testing](docs/testing.md) · [Host your own](docs/hosting.md)
 
@@ -8,17 +8,17 @@
 
 ## Pick a game
 
-Every game has solo, same-device, and online modes. Draw a secret word in Sketch Relay, race the same course in Road Rally, or take turns solving one Sudoku board.
+Every game has solo, same-device, and online modes. [Try the six newest games](https://kudala-bharani.github.io/playroom/?category=new) for a group of up to eight. Curl a stone around a guard, steal a gem with a lower bid, or find a word nobody else spotted.
 
 | Category | Games |
 | --- | --- |
-| [Party](https://kudala-bharani.github.io/playroom/?category=party) | Sketch Relay, Trivia Pop, Odd Signal, In Sync |
-| [Board](https://kudala-bharani.github.io/playroom/?category=board) | Tic-Tac-Toe, Four in a Row, Ludo, Chess, Dots & Boxes, Mancala, Snakes & Ladders, Wild Lines, Checkers, Reversi |
-| [Words](https://kudala-bharani.github.io/playroom/?category=words) | Word Vault, Word Trails, Hangman |
-| [Puzzles](https://kudala-bharani.github.io/playroom/?category=puzzles) | Memory Match, Sudoku, Merge 2048, Angle Quest, Brain Blitz |
-| [Arcade](https://kudala-bharani.github.io/playroom/?category=arcade) | Snake, Road Rally |
+| [Party](https://kudala-bharani.github.io/playroom/?category=party) | Pocket Curling, Roll or Bank, Color Conquest, Gem Auction, Word Sprint, Echo Tiles, Sketch Relay, Trivia Pop, Odd Signal, In Sync |
+| [Board](https://kudala-bharani.github.io/playroom/?category=board) | Tic-Tac-Toe, Four in a Row, Ludo, Chess, Dots & Boxes, Color Conquest, Mancala, Snakes & Ladders, Wild Lines, Checkers, Reversi |
+| [Words](https://kudala-bharani.github.io/playroom/?category=words) | Word Sprint, Word Vault, Word Trails, Hangman |
+| [Puzzles](https://kudala-bharani.github.io/playroom/?category=puzzles) | Echo Tiles, Memory Match, Sudoku, Merge 2048, Angle Quest, Brain Blitz |
+| [Arcade](https://kudala-bharani.github.io/playroom/?category=arcade) | Pocket Curling, Snake, Road Rally |
 
-**All four party games seat up to eight online.** They also support four people on one device, as do Ludo, Dots & Boxes, Memory Match, Snakes & Ladders, and Hangman. All except Sketch Relay and Hangman can fill spare seats with bots.
+**15 games support groups of four.** The ten games in Party seat up to eight online and four on one device. Ludo, Dots & Boxes, Memory Match, Snakes & Ladders, and Hangman seat up to four in either mode. All of these group games except Sketch Relay and Hangman can fill spare seats with bots.
 
 ## Invite friends
 

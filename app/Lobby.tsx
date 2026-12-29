@@ -1,8 +1,8 @@
-import { seatLimit } from "../lib/gameOptions.js";
+import { newGames, seatLimit } from "../lib/gameOptions.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ALargeSmall, Clock3, Dices, DoorOpen, Heart, Joystick, LayoutGrid, PartyPopper, Play, Puzzle, Sparkles, UsersRound } from "lucide-react";
 import { GameArt, TitleArt } from "./Art";
-import { games, isDiscGame, isPackGame, isParty, type GameId } from "../lib/local";
+import { games, isParty, type GameId } from "../lib/local";
 
 const icons = { All: LayoutGrid, New: Sparkles, Party: PartyPopper, Board: Dices, Words: ALargeSmall, Puzzles: Puzzle, Arcade: Joystick };
 export type Category = keyof typeof icons;
@@ -17,8 +17,10 @@ export function categoryURL(selection: Category) {
 
 const catalog = Object.keys(games) as GameId[];
 const classics = catalog.filter(game => !isParty(game));
-const all = [...classics.slice(0,5), ...catalog.filter(isParty), ...classics.slice(5)];
+const latest = catalog.filter(game => newGames.includes(game));
+const all = [...classics.slice(0,5), ...latest, ...catalog.filter(game=>isParty(game) && !newGames.includes(game)), ...classics.slice(5)];
 const section = {
+  curling:"Arcade", bank:"Party", conquest:"Board", auction:"Party", sprint:"Words", echo:"Puzzles",
   sketch:"Party", trivia:"Party", signal:"Party", sync:"Party",
   tic: "Board", four: "Board", ludo: "Board", chess: "Board", boxes: "Board", mancala: "Board",
   memory: "Puzzles", snake: "Arcade", sudoku: "Puzzles", vault: "Words", trails: "Words",
@@ -36,9 +38,8 @@ type Props = {
 };
 
 export function Lobby({ category, change, choose, returnPoint, recent, rejoin }: Props) {
-  const visible = category === "New"
-    ? [...all.filter(isParty), ...all.filter(isDiscGame), ...all.filter(game => isPackGame(game) && !isDiscGame(game))]
-    : all.filter(game => category === "All" || section[game] === category);
+  const visible = category === "New" ? latest : category === "All" ? all :
+    all.filter(game => section[game] === category || (category === "Party" && isParty(game)));
   const [offline, setOffline] = useState(!navigator.onLine);
   useEffect(() => {
     const changed = () => setOffline(!navigator.onLine);

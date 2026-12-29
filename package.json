@@ -2,7 +2,7 @@
   "name": "playroom",
   "version": "1.0.0",
   "private": true,
-  "description": "24 free, ad-free browser games with solo play, pass-and-play, spectator seats and online game nights.",
+  "description": "30 free, ad-free browser games with solo play, pass-and-play, spectator seats and online game nights.",
   "type": "module",
   "homepage": "https://kudala-bharani.github.io/playroom/",
   "repository": {
@@ -42,6 +42,12 @@
     "test:watch": "node scripts/check-watch.mjs",
     "test:sketch": "node scripts/check-sketch.mjs",
     "test:trivia": "node scripts/check-trivia.mjs",
+    "test:curling": "node scripts/check-curling.mjs",
+    "test:conquest": "node scripts/check-conquest.mjs",
+    "test:sprint": "node scripts/check-sprint.mjs",
+    "test:bank": "node scripts/check-bank.mjs",
+    "test:auction": "node scripts/check-auction.mjs",
+    "test:echo": "node scripts/check-echo.mjs",
     "test:social": "node scripts/check-social.mjs"
   },
   "dependencies": {

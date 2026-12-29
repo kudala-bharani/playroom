@@ -1,0 +1,214 @@
+/* The map stays directly tappable even when all six gem shapes are in play. */
+.conquest-panel {
+  display:grid;
+  grid-template-areas:"strip strip" "map head" "map controls";
+  grid-template-columns:minmax(0, 1.3fr) minmax(264px, 1fr);
+  grid-template-rows:auto 1fr 1.65fr;
+  width:min(852px,100%,max(670px,calc((100svh - 396px) * 1.9)));
+  margin:auto;
+  border:3px solid var(--ink);
+  border-radius:25px;
+  background:var(--light);
+  box-shadow:0 5px var(--ink);
+  overflow:hidden;
+}
+.conquest-panel[data-phase="reveal"] { grid-template-rows:auto auto 1fr; }
+.conquest-strip,.conquest-strip span,.conquest-turn,.conquest-note,.conquest-ranks > div,.conquest-gem {
+  display:flex; align-items:center; justify-content:center;
+}
+.conquest-strip {
+  grid-area:strip; justify-content:space-between; min-height:44px; padding:5px 19px;
+  background:#a8e9d1; border-bottom:var(--stroke); font-weight:870; font-size:.95rem;
+}
+.conquest-strip span { gap:7px; }
+.conquest-strip svg { width:17px;height:17px; }
+.conquest-strip span:not(.conquest-time) svg { fill:#fffefa; }
+.conquest-strip .conquest-time {
+  border:2px solid; border-radius:22px; background:var(--light); font-variant-numeric:tabular-nums;
+  padding:3px 8px; font-size:.9rem; line-height:1.08;
+}
+.conquest-time[data-low=true] { color:#be241c; }
+.conquest-map {
+  grid-area:map; display:grid; place-items:center; min-width:0;
+  background-color:#f8f3ff;
+  background-image:radial-gradient(#e1d9ef 1.45px,transparent 1.45px);
+  background-size:20px 20px; background-position:center;
+  border-right:var(--stroke); padding:clamp(11px,1.4vw,22px);
+}
+.conquest-land {
+  width:100%; max-width:464px; user-select:none; -webkit-user-select:none;
+  filter:drop-shadow(0 3px var(--ink)); -webkit-tap-highlight-color:transparent;
+}
+.conquest-land text { font-family:var(--display); font-weight:680; }
+.conquest-land [data-pick] {cursor:pointer;touch-action:manipulation;}
+.conquest-land [data-cell] polygon { transition:fill .16s; }
+.conquest-land [data-preview] polygon { stroke-width:4; }
+.conquest-planted { transform-origin:center; transform-box:fill-box; animation:conquest-plant .33s var(--ease); }
+.conquest-dash { animation:conquest-walk .95s linear infinite; }
+@keyframes conquest-plant {
+  0% { transform:scale(.4); opacity:0; }
+  60% { transform:scale(1.28); }
+}
+@keyframes conquest-walk { to { stroke-dashoffset:-24; } }
+
+.conquest-head { grid-area:head; align-self:end; padding:18px 12px 0; }
+.conquest-turn { gap:10px; }
+.conquest-turn h2 { font:635 clamp(1.4rem,2.2vw,1.85rem)/1.08 var(--display); overflow-wrap:anywhere; }
+.conquest-turn i,.conquest-ranks i {
+  display:grid; place-items:center; flex:none; width:36px; height:36px; border:2px solid;
+  border-radius:12px; box-shadow:0 2px var(--ink); font:640 1.25rem/1 var(--display);
+}
+.conquest-turn svg { width:31px; height:31px; }
+.conquest-turn i svg { width:22px; height:22px; }
+.conquest-head p { margin:12px 0 0; font-size:1rem; color:var(--subtle); font-weight:775; text-wrap:balance; }
+.conquest-controls,.conquest-summary { grid-area:controls; align-self:start; padding:21px 17px 12px; }
+.conquest-colors {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:11px; max-width:308px; margin:0 auto;
+}
+.conquest-colors:has(:last-child:nth-child(4)) { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:237px; }
+.conquest-colors:has(:last-child:nth-child(5)) { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.conquest-colors:has(:last-child:nth-child(5)) button { grid-column:span 2; }
+.conquest-colors:has(:last-child:nth-child(5)) button:nth-child(4) { grid-column:2 / span 2; }
+.conquest-gem {
+  border:2px solid var(--ink); border-radius:16px; min-height:62px; box-shadow:0 3px var(--ink);
+  gap:3px; font-size:1.12rem; position:relative;
+  transition:box-shadow .15s,transform .15s var(--ease);
+}
+.conquest-gem svg { width:min(37px,50%); }
+.conquest-gem b { font-weight:920;letter-spacing:-.03em; }
+.conquest-gem kbd {
+  display:none; position:absolute; right:6px; top:3px; font:810 .66rem/1 Nunito,sans-serif;
+}
+.conquest-gem[data-available="false"] {
+  background:#f2f1f5; border-color:#b3aebc; box-shadow:none; filter:grayscale(1);
+}
+.conquest-gem[data-available="true"]:disabled { opacity:.92; }
+.conquest-gem:enabled:active { transform:translateY(3px); box-shadow:none; }
+@media (hover:hover) {
+  .conquest-gem:enabled:hover:not(:active) { transform:translateY(-3px); box-shadow:0 6px var(--ink); }
+  .conquest-gem kbd { display:block; }
+}
+.conquest-note {
+  margin:18px auto 0; min-height:24px; gap:5px; font-size:.9rem; font-weight:790;
+  color:var(--subtle); white-space:nowrap;
+}
+.conquest-note b { color:var(--ink); }
+.conquest-note span { overflow:hidden; text-overflow:ellipsis; }
+.conquest-note svg { width:19px; height:19px; }
+.conquest-note em { font-weight:880; font-style:normal; color:#335d4f; }
+.conquest-total { display:block; margin:0 0 8px; font-weight:900; }
+.conquest-ranks { display:grid; gap:5px; max-width:330px; margin:0 auto; }
+.conquest-ranks > div {
+  border-radius:11px; padding:4px 10px 4px 5px; background:#f3eff8; font-weight:830; gap:7px;
+}
+.conquest-ranks > div span { flex:1; text-align:left; overflow-wrap:anywhere; }
+.conquest-ranks i { height:26px; width:26px; border-radius:8px; font-size:1rem; box-shadow:none; }
+.conquest-summary { padding-bottom:20px; }
+.conquest-summary > button,.conquest-summary p { margin-top:17px; }
+.conquest-match:has(.conquest-summary) .party-scores { display:none; }
+.conquest-match .party-scores > div::before {
+  content:attr(data-seat); width:21px; height:21px; flex:none; display:grid; place-items:center;
+  border:1.5px solid; border-radius:50%; background:#fffefa; font:650 .85rem/1 var(--display);
+}
+.conquest-match .party-scores > div { gap:6px; }
+/* Preserve room for each local player's “(you)” marker on crowded score chips. */
+.conquest-match .party-scores > [data-me=true] b svg { display:none; }
+@media (max-width:668px) and (min-height:511px), (max-width:454px) {
+  .conquest-panel,.conquest-panel[data-phase="reveal"] {
+    width:min(450px,100%);
+    grid-template-areas:"strip" "head" "map" "controls";
+    grid-template-columns:1fr;
+    grid-template-rows:auto auto auto auto;
+    border-radius:21px;
+  }
+  .conquest-strip { min-height:39px; padding:4px 14px; font-size:.87rem; }
+  .conquest-map {
+    border:none; padding:9px 0 10px;
+    background:none;
+  }
+  .conquest-land { max-width:min(362px,100% - 18px, max(230px, 44svh)); }
+  .conquest-panel[data-phase="reveal"] .conquest-land { max-width:min(315px,100% - 18px, max(174px,33svh)); }
+  .conquest-head { padding:12px 10px 0; }
+  .conquest-turn h2 { font-size:1.35rem; }
+  .conquest-turn i { height:28px; width:28px; border-radius:9px; font-size:1rem; }
+  .conquest-turn i svg { height:18px; width:18px; }
+  .conquest-head p { margin:7px 0 0; font-size:.92rem; }
+  .conquest-controls { padding:4px 10px 9px; }
+  .conquest-controls .conquest-colors {
+    width:100%; max-width:355px; display:flex; justify-content:center; gap:6px;
+  }
+  .conquest-colors .conquest-gem {
+    flex:1; max-width:74px; min-width:0; flex-direction:column;
+    min-height:62px; gap:0; border-radius:13px; font-size:.95rem;
+  }
+  .conquest-gem kbd { display:none; }
+  .conquest-gem svg { width:min(30px,90%); }
+  .conquest-note { margin-top:11px; font-size:.865rem; }
+  .conquest-summary { padding-top:4px; }
+}
+@media (max-width:430px) {
+  .conquest-match .party-scores {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:15px;
+  }
+  .conquest-match .party-scores > div {
+    max-width:none; gap:5px; padding:4px 6px; justify-content:space-between;
+  }
+  .conquest-match .party-scores span {
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; text-align:left;
+  }
+}
+@media (max-width:360px) {
+  .conquest-match .party-scores b svg { display:none; }
+  .conquest-strip { padding-inline:9px; }
+  .conquest-strip span { gap:4px; }
+  .conquest-controls { padding-inline:7px; }
+  .conquest-controls .conquest-colors { gap:4px; }
+}
+@media (max-height:670px) and (max-width:534px) and (min-height:511px), (max-height:510px) and (max-width:454px) {
+  .conquest-head { padding-top:9px; }
+  .conquest-turn h2 { font-size:1.23rem; }
+  .conquest-head p { font-size:.85rem; margin-top:5px; }
+  .conquest-strip { min-height:34px; }
+  .conquest-map { padding-block:6px 8px; }
+  .conquest-land { max-width:min(100% - 20px,max(193px,41svh)); }
+  .conquest-colors .conquest-gem { min-height:54px; }
+  .conquest-gem svg { width:25px; }
+  .conquest-note { margin-top:9px; font-size:.8rem; }
+}
+@media (max-height:510px) and (min-width:455px) {
+  .conquest-panel { width:min(100%,max(520px,130svh)); grid-template-columns:1fr 1fr; }
+  .conquest-map { padding:8px; }
+  .conquest-strip { min-height:34px; }
+  .conquest-land { max-width:max(195px,57svh); }
+  .conquest-head { padding:8px 10px 0; }
+  .conquest-turn h2 { font-size:1.25rem; }
+  .conquest-turn i { height:28px; width:28px; font-size:1rem; }
+  .conquest-head p { margin-top:6px; font-size:.88rem; }
+  .conquest-controls { padding:9px 12px 3px; }
+  .conquest-gem { min-height:41px; border-radius:12px; font-size:.95rem; gap:1px; }
+  .conquest-gem svg { width:28px; }
+  .conquest-gem kbd { display:none; }
+  .conquest-note { margin-top:10px; font-size:.8rem; }
+}
+@media (max-height:355px) and (min-width:455px) {
+  .conquest-match { margin-top:6px; }
+  .conquest-match .party-title { margin-bottom:7px; }
+  .conquest-panel { grid-template-rows:auto auto 1fr; }
+  .conquest-map { padding:4px; }
+  .conquest-land { max-width:max(160px,54svh); }
+  .conquest-strip { min-height:30px; padding:3px 12px; font-size:.85rem; }
+  .conquest-head { padding:6px 5px 0; }
+  .conquest-head p { font-size:.77rem; margin-top:4px; }
+  .conquest-turn h2 { font-size:1.05rem; }
+  .conquest-turn i { width:23px; height:23px; border-radius:8px; font-size:.9rem; }
+  .conquest-controls { padding:5px 6px 3px; }
+  .conquest-colors { gap:6px; }
+  .conquest-gem { min-height:40px; border-radius:10px; font-size:.86rem; }
+  .conquest-gem svg { width:24px; }
+  .conquest-note { min-height:18px; margin-top:7px; font-size:.74rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .conquest-dash,.conquest-planted { animation:none; }
+  .conquest-gem,.conquest-land [data-cell] polygon { transition:none; }
+}

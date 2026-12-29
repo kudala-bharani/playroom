@@ -14,6 +14,8 @@ npm start
 
 The tests use Node’s built-in runner and SQLite. They cover rule validation, bots, puzzle generation, saved games, room expiry, simultaneous moves, spectator permissions, timers, and hidden information. The build preview runs the real room handler against an empty database. Leave the preview running and use another terminal for the following checks.
 
+The eight-player game night in `test/groupNight.test.js` plays all six new games to completion on one link. It rotates seats, submits moves concurrently, checks each person’s standings, and tries to submit a late move from the previous game.
+
 ## Room check
 
 ```sh
@@ -41,6 +43,12 @@ Install Google Chrome. The Playwright scripts run headless with gameplay muted. 
 | `npm run test:night` | Invitations, player rotation, rules, standings across games, and a change of host |
 | `npm run test:watch` | One spectator following a room through the library, touch layouts, and read-only controls |
 | `npm run test:mobile` | Touch targets, short screens, rotation during a run, and Hangman keyboard entry |
+| `npm run test:curling` | Touch and keyboard aim, collisions, turn order, timeouts, reconnects, and rematches |
+| `npm run test:bank` | Protected points, automatic banking, private turns, lost replies, and rematches |
+| `npm run test:conquest` | Captures, bot turns, timeouts, saved boards, and spectators |
+| `npm run test:auction` | Hidden bids, tied amounts, wallets, timeouts, reconnects, and rematches |
+| `npm run test:sprint` | Swiping, typing, bot and solo scores, shared-screen privacy, and eight independent clients |
+| `npm run test:echo` | Visible flashes, keyboard and touch recall, individual playback, timers, and spectators |
 | `npm run test:sketch` | Solo tracing, drawing tools, private handoffs, live strokes, a late spectator, and retries |
 | `npm run test:trivia` | Trivia Pop questions, choices, and scoring |
 | `npm run test:social` | Odd Signal and In Sync, bots, private choices, handoffs, timers, and mobile keyboards |

@@ -285,6 +285,12 @@ button.game-card:active .game-face { transform: translateY(4px); box-shadow: 0 2
   .game-face, .game-art .main-toy, .game-art .doodles, .game-filter button { transition: none; }
 }
 
+.game-art.curling {background:#94deff; --speck:#3c9bd7;}
+.game-art.bank {background:#ffc689; --speck:#f4853d;}
+.game-art.conquest {background:#a5eacf; --speck:#34b793;}
+.game-art.auction {background:#d2b9ff; --speck:#9267d9;}
+.game-art.sprint {background:#d1ee91; --speck:#79ba3c;}
+.game-art.echo {background:#ffbccc; --speck:#fa6c96;}
 .game-art.sketch {background:#a9e6f7; --speck:#449dd4;}
 .game-art.trivia {background:#ffdb78; --speck:#ef9b36;}
 .game-art.signal {background:#b8ccff; --speck:#718ce7;}
@@ -293,7 +299,7 @@ button.game-card:active .game-face { transform: translateY(4px); box-shadow: 0 2
 .party-settings .segments button {min-height:42px;}
 .watch-instead {display:inline-flex;align-items:center;gap:7px;}
 .party-lineup {margin-top:20px;}
-@media(min-width:1120px) { .group-party { --columns:4; max-width:1060px; } }
+@media(min-width:930px) { .game-grid.group-new { --columns:3; max-width:910px; } }
 @media(max-width:790px) { .game-filter button { padding-inline:9px; } }
 @media(max-width:705px) { .game-filter svg { display:none; } }
 @media(max-width:548px) {

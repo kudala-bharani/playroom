@@ -1,4 +1,4 @@
-Playroom uses the 4–6 letter English words from word-list v4.1.0 (https://github.com/sindresorhus/word-list).
+Playroom uses a subset of 3–6 letter English words from word-list v4.1.0 (https://github.com/sindresorhus/word-list).
 
 MIT License
 
