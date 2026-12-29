@@ -1,42 +1,50 @@
 # Playroom
 
-**30 free browser games for 1–8 players.** Play solo, pass the screen, or invite friends online. Keep one room link for the whole game night. No ads, accounts, or downloads.
+**30 free browser games for 1–8 players.** Play solo, share a screen, or invite friends online. Switch games and keep score all night with one room link. No ads, accounts, or installs.
 
-**[Play now](https://kudala-bharani.github.io/playroom/)** · [Game guide](docs/games.md) · [Run locally](#run-locally) · [Testing](docs/testing.md) · [Host your own](docs/hosting.md)
+**[Play now](https://kudala-bharani.github.io/playroom/)** · [Six new games](https://kudala-bharani.github.io/playroom/?category=new) · [Game guide](docs/games.md) · [Run locally](#run-locally) · [Host your own](docs/hosting.md)
 
-[![Playroom game picker with illustrated cards, Game night, and Join room](public/playroom.png)](https://kudala-bharani.github.io/playroom/)
+[![Playroom’s game picker with illustrated cards, player counts, and estimated play times](public/playroom.png)](https://kudala-bharani.github.io/playroom/)
 
 ## Pick a game
 
-Every game has solo, same-device, and online modes. [Try the six newest games](https://kudala-bharani.github.io/playroom/?category=new) for a group of up to eight. Curl a stone around a guard, steal a gem with a lower bid, or find a word nobody else spotted.
-
-| Category | Games |
-| --- | --- |
-| [Party](https://kudala-bharani.github.io/playroom/?category=party) | Pocket Curling, Roll or Bank, Color Conquest, Gem Auction, Word Sprint, Echo Tiles, Sketch Relay, Trivia Pop, Odd Signal, In Sync |
-| [Board](https://kudala-bharani.github.io/playroom/?category=board) | Tic-Tac-Toe, Four in a Row, Ludo, Chess, Dots & Boxes, Color Conquest, Mancala, Snakes & Ladders, Wild Lines, Checkers, Reversi |
-| [Words](https://kudala-bharani.github.io/playroom/?category=words) | Word Sprint, Word Vault, Word Trails, Hangman |
-| [Puzzles](https://kudala-bharani.github.io/playroom/?category=puzzles) | Echo Tiles, Memory Match, Sudoku, Merge 2048, Angle Quest, Brain Blitz |
-| [Arcade](https://kudala-bharani.github.io/playroom/?category=arcade) | Pocket Curling, Snake, Road Rally |
-
-**15 games support groups of four.** The ten games in Party seat up to eight online and four on one device. Ludo, Dots & Boxes, Memory Match, Snakes & Ladders, and Hangman seat up to four in either mode. All of these group games except Sketch Relay and Hangman can fill spare seats with bots.
+- **Solo** · [Play Word Sprint](https://kudala-bharani.github.io/playroom/?game=sprint&mode=solo&seconds=0) and see how many words you can make from six letters. Take as long as you like.
+- **Against three bots** · [Try Gem Auction](https://kudala-bharani.github.io/playroom/?game=auction&mode=solo&players=4&bots=3). Matching bids cancel, so a bid of 3 wins against 6, 6, and 1.
+- **Two on one screen** · [Play Four in a Row](https://kudala-bharani.github.io/playroom/?game=four&mode=local) and take turns dropping discs.
+- **Friends online** · [Browse party games](https://kudala-bharani.github.io/playroom/?category=party). All ten seat up to eight players online. Estimated play times range from 1 to 8 minutes.
 
 ## Invite friends
 
-For a quick match, pick a game and choose **Play online**. To choose games together, start with **Game night**.
+For one match, pick a game and choose **Play online**. For a whole game night, invite everyone first.
 
-1. Choose **Create room**. Share the link, read out the six-character code, or let friends scan the QR code. Friends can paste either into **Join room**.
-2. Up to eight people can join, including spectators. Guests can suggest games in the lobby. The host picks the game, players, and rules, including optional timers and round limits.
-3. Open **Room** to see the standings, sit out the next game, or ask to play. The host can choose **Change game** without sending another invite. Wins carry over.
+1. Open [Playroom](https://kudala-bharani.github.io/playroom/), choose **Game night**, then **Create room**.
+2. Share the link or show the QR code. Friends can also paste the link or six-character code into **Join room**. Up to eight people can join, including anyone who picks **Watch instead**.
+3. Guests can suggest games. As host, pick one or try **Surprise me**. Choose who plays and adjust the [timers and rounds](docs/games.md#timers-and-series).
+4. Open **Room** to see wins and ties or sit out the next game. The host can select **Change game** to keep the same link and standings.
 
-Keep the invite within your group. Refreshing the same tab restores your place. If you use the browser’s Back button, choose **Rejoin room** in the library. Rooms expire after two hours of inactivity. [See the game guide for timers, series, and controls.](docs/games.md)
+Keep the invite within your group. Anyone with the code can join while space is available. Refresh the same tab to resume, or use **Rejoin room** if you went back to the library. Rooms expire after two hours of inactivity.
+
+## All 30 games
+
+Every game supports solo, shared-device, and online play. The player limits depend on the game and how you play.
+
+| Online | One device | Games |
+| --- | --- | --- |
+| Up to 8 | Up to 4 | Pocket Curling, Roll or Bank, Color Conquest, Gem Auction, Word Sprint, Echo Tiles, Sketch Relay, Trivia Pop, Odd Signal, In Sync |
+| Up to 4 | Up to 4 | Ludo, Dots & Boxes, Memory Match, Snakes & Ladders, Hangman |
+| Up to 2 | Up to 2 | Tic-Tac-Toe, Four in a Row, Chess, Mancala, Checkers, Reversi, Wild Lines, Word Vault, Word Trails, Sudoku, Merge 2048, Angle Quest, Brain Blitz, Snake, Road Rally |
+
+You can fill empty seats with bots in 13 of the 15 games for four or more players. The two exceptions are [Sketch Relay](docs/games.md#sketch-relay), where friends guess what you draw, and [Hangman](docs/games.md#hangman), where one player picks a secret word and can add a clue.
+
+[Party](https://kudala-bharani.github.io/playroom/?category=party) · [Board](https://kudala-bharani.github.io/playroom/?category=board) · [Words](https://kudala-bharani.github.io/playroom/?category=words) · [Puzzles](https://kudala-bharani.github.io/playroom/?category=puzzles) · [Arcade](https://kudala-bharani.github.io/playroom/?category=arcade)
 
 ## Play on a phone
 
-Use your browser’s **Add to Home Screen** or **Install** option, if offered. Open Playroom from the new icon once while online and let the games download. Solo and shared-device play can then work offline while the browser keeps the saved files. Multiplayer rooms need a connection.
+Choose **Add to Home Screen** or **Install** if your browser offers it. Launch Playroom from the new icon while online and let the games finish downloading. You can then play solo or share the device offline as long as the browser keeps those files. Online rooms need a connection.
 
 ## Run locally
 
-Use Node.js 24 and npm. A local server runs the interface and the multiplayer API together. No database account or environment file is needed.
+Use Node.js 24 and npm. The development server runs the interface and room API together with an in-memory SQLite database. You can try multiplayer without a cloud account or an environment file.
 
 ```sh
 git clone https://github.com/kudala-bharani/playroom.git
@@ -45,9 +53,11 @@ npm ci
 npm run dev
 ```
 
-Open the address printed by Vite, usually [localhost:5173](http://localhost:5173). To try a room, create one and open its invitation in another browser profile. Use a third profile to try **Watch instead**. The local SQLite database lives in memory and resets when you stop the server.
+Open the address Vite prints, usually [localhost:5173](http://localhost:5173). Create a room and open the invite in a second browser profile. Use a third profile to try **Watch instead**. Stopping the server clears the local rooms.
 
 ## Work on Playroom
+
+Stop the development server before starting the build preview.
 
 ```sh
 npm run typecheck
@@ -56,7 +66,7 @@ npm run build
 npm start
 ```
 
-Stop the development server before starting the local build preview. With the preview running, use a second terminal for `npm run test:rooms` or the [muted browser checks](docs/testing.md).
+While the preview is running, use `npm run test:rooms` in another terminal to check room creation, rematches, and private word entry. The [testing guide](docs/testing.md) covers muted browser tests, mobile layouts, offline play, and connection recovery.
 
 | Path | What lives there |
 | --- | --- |
@@ -66,7 +76,7 @@ Stop the development server before starting the local build preview. With the pr
 | [`server/`](server/) and [`db/`](db/) | Storage adapters and the shared schema |
 | [`test/`](test/) and [`scripts/`](scripts/) | Rule tests, concurrent room tests, and Playwright browser checks |
 
-Online play needs a server and shared storage. The [public site](https://kudala-bharani.github.io/playroom/) serves static files from GitHub Pages. A Neon Function runs the room API next to PostgreSQL. Live rooms use WebSockets for updates and switch to HTTP when needed. The [hosting guide](docs/hosting.md) explains how to deploy a copy, where to check free limits, and which data is stored.
+The [public site](https://kudala-bharani.github.io/playroom/) serves the game library from GitHub Pages. A Neon Function handles online rooms and stores matches in PostgreSQL. Live updates use WebSockets with an HTTP fallback. See the [hosting guide](docs/hosting.md) for deployment, free plan limits, and data storage.
 
 ## Contributing
 
