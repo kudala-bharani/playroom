@@ -42,6 +42,10 @@ You can fill empty seats with bots in 13 of the 15 games for four or more player
 
 Choose **Add to Home Screen** or **Install** if your browser offers it. Launch Playroom from the new icon while online and let the games finish downloading. You can then play solo or share the device offline as long as the browser keeps those files. Online rooms need a connection.
 
+## Visitor privacy
+
+The public site uses [Umami](docs/hosting.md#optional-analytics) to count visits and see which game people try first. Playroom keeps room codes, player names, moves and answers out of analytics. It respects Do Not Track and Global Privacy Control.
+
 ## Run locally
 
 Use Node.js 24 and npm. The development server runs the interface and room API together with an in-memory SQLite database. You can try multiplayer without a cloud account or an environment file.

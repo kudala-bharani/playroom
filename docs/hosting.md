@@ -66,6 +66,15 @@ If online rooms fail, check the origin, endpoint, deployment status, secret name
 
 Changes to `main` alone do not update these two deployments. Rebuild and publish the affected target. Changes to shared rules usually need both. Test compatibility with in-progress games before updating a live server.
 
+## Optional analytics
+
+Local development and standard builds leave analytics off. To enable [Umami Cloud](https://docs.umami.is/docs/api/sending-stats) for a Pages release, export `PLAYROOM_UMAMI_WEBSITE_ID` with your public website UUID before running `npm run build:pages`. Keep API keys private. Omit the variable and rebuild to turn analytics off.
+
+- Only the configured origin and base path send analytics. When several apps share a hostname, filter **Path** by the exact base path, including its trailing slash (for example, `/playroom/`). Each app still draws from the same website quota.
+- Each page load can send one pageview and one `playroom_first_game` event with a game ID and mode (`solo`, `local` or `online`). The first board opened or resumed counts. Waiting rooms and spectator seats do not count as playing. Reloading starts a new page load.
+- The browser sends the site path, referring origin, language, screen size and short UTM labels. Invitations omit all query parameters. Playroom sends no room codes, player names, moves, prompts or answers to Umami. The browser makes a direct request without cookies or a third-party script.
+- Playroom skips analytics offline, when storage is blocked, or when Do Not Track, Global Privacy Control or the `umami.disabled` local storage flag is set. Blocking Umami leaves gameplay available.
+
 ## Same-origin alternative
 
 A Node.js host such as Vercel can deploy the repository using [`vercel.json`](../vercel.json). Use the Vite preset, `npm run build`, and the `dist` output. Set a server-only `DATABASE_URL` for the app role, leave the cross-origin variables unset, and serve [`api/rooms.js`](../api/rooms.js) as a [Node.js function](https://vercel.com/docs/functions/runtimes/node-js). Keep production database credentials out of untrusted previews.
@@ -78,7 +87,7 @@ The web manifest, controller icons and generated `offline.js` live under the sit
 
 On Neon, the same `/api/rooms` endpoint supports [WebSockets](https://neon.com/docs/compute/functions/websockets). A room only opens the connection when the server advertises support. Moves, invitations and host commands still use normal HTTP requests. An authenticated socket carries read requests and the same seat-specific responses as HTTP. A committed change sends nearby clients a version number so they can request a fresh view immediately. No room code or credential is sent in the socket URL.
 
-A regular read also catches missed updates across server instances. On a blocked or dropped connection the client falls back to HTTP while it reconnects. The Pages build allows only the configured API origin and its matching socket address in addition to the site itself. On a host without socket support no extra configuration is needed.
+A regular read also catches missed updates across server instances. On a blocked or dropped connection the client falls back to HTTP while it reconnects. The Pages build allows connections to the site, the configured API origin and its matching socket address. Enabling analytics also allows requests to `https://gateway.umami.is/api/send`. On a host without socket support no extra configuration is needed.
 
 ## Room data
 

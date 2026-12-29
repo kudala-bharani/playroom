@@ -39,6 +39,7 @@ import { LudoRules } from "./LudoRules";
 import { TableSetup } from "./TableSetup";
 import { BoxesMatch, BoxesRules } from "./BoxesMatch";
 import { cue, prepareAudio, setSound } from "../lib/sounds";
+import { measureVisit } from "../lib/analytics";
 import { Lobby, categoryFromURL, categoryURL, type Category } from "./Lobby";
 import { PackRules, PackSetup } from "./PackSetup";
 import { isPackRoom, PlayPack, warmPack } from "./PlayPack";
@@ -53,6 +54,9 @@ const loadWordMatch = () => import("./WordMatch");
 const WordMatch = lazy(loadWordMatch);
 const WatchRace = lazy(()=>import("./WatchRace"));
 const PartyMatch = lazy(()=>import("./PartyMatch"));
+
+// Capture the landing campaign before navigation replaces the query string.
+const firstGame = measureVisit();
 
 type Panel = "create" | "night" | "mode" | "table" | "solo" | "join" | "leave" | "restart" | "rules" | null;
 function visit(params: string) {
@@ -99,6 +103,12 @@ export default function Playroom() {
   const game = room?.game || party?.game || pack?.game || words?.game || arcade?.game || pocket?.game || table?.position.game || chess?.position.game || local?.history[0].game || selected;
   const waiting = room?.status === "waiting" && !online.expired;
   const modalError = playing ? "" : error;
+  const activeMode = session
+    ? room?.status === "playing" && room.seat && !online.expired ? "online" : null
+    : (party ?? pack ?? words ?? arcade ?? pocket ?? table ?? chess ?? local)?.mode;
+  useEffect(() => {
+    if (activeMode && Object.hasOwn(games, game)) firstGame?.(game, activeMode);
+  }, [game, activeMode]);
 
   useComputer(panel ? null : local, setLocal);
   useChessBot(panel ? null : chess, setChess);
