@@ -4,7 +4,7 @@ import { useState } from "react";
 // game files without downloading the dictionary or slowing down normal visits.
 async function recheckModules() {
   const signal = AbortSignal.timeout(3200);
-  const response = await fetch("/playroom-recovery.json", { cache: "no-store", signal });
+  const response = await fetch(import.meta.env.BASE_URL + "playroom-recovery.json", { cache: "no-store", signal });
   if (!response.ok) return;
   const files: string[] = await response.json();
   const loaded = new Set(performance.getEntriesByType("resource")
@@ -12,7 +12,7 @@ async function recheckModules() {
     .map(item => item.name));
   await Promise.allSettled(files.map(file => {
     if (!/^assets\/[\w.-]+\.js$/.test(file)) return;
-    const url = new URL("/" + file, location.origin);
+    const url = new URL(import.meta.env.BASE_URL + file, location.origin);
     if (!loaded.has(url.href)) return fetch(url, { method: "HEAD", cache: "reload", signal });
   }));
 }
@@ -29,7 +29,7 @@ export default function LoadError() {
     setBusy(true);
     // A changed deployment or an unavailable manifest still needs a fresh page.
     try { await recheckModules(); } catch {}
-    if (home) window.location.assign("/");
+    if (home) window.location.assign(import.meta.env.BASE_URL);
     else window.location.reload();
   }
   return <main className="waiting">

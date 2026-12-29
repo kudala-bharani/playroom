@@ -2,9 +2,9 @@
 
 **20 browser games for 1–4 players.** Play a quick round on your own, pass the screen to a friend, or share a room link. No ads, accounts, or downloads.
 
-[Game guide](docs/games.md) · [Run locally](#run-locally) · [Testing](docs/testing.md) · [Host your own](docs/hosting.md)
+**[Play now](https://kudala-bharani.github.io/playroom/)** · [Game guide](docs/games.md) · [Run locally](#run-locally) · [Testing](docs/testing.md) · [Host your own](docs/hosting.md)
 
-![Playroom game picker showing illustrated game cards and the Join room button](public/playroom.png)
+[![Playroom game picker showing illustrated game cards and the Join room button](public/playroom.png)](https://kudala-bharani.github.io/playroom/)
 
 ## Pick a game
 
@@ -12,10 +12,10 @@ Every game supports solo, same-device, and online play. In Road Rally two friend
 
 | Category | Games |
 | --- | --- |
-| Board | Tic-Tac-Toe, Four in a Row, Ludo, Chess, Dots & Boxes, Mancala, Snakes & Ladders, Wild Lines, Checkers, Reversi |
-| Words | Word Vault, Word Trails, Hangman |
-| Puzzles | Memory Match, Sudoku, Merge 2048, Angle Quest, Brain Blitz |
-| Arcade | Snake, Road Rally |
+| [Board](https://kudala-bharani.github.io/playroom/?category=board) | Tic-Tac-Toe, Four in a Row, Ludo, Chess, Dots & Boxes, Mancala, Snakes & Ladders, Wild Lines, Checkers, Reversi |
+| [Words](https://kudala-bharani.github.io/playroom/?category=words) | Word Vault, Word Trails, Hangman |
+| [Puzzles](https://kudala-bharani.github.io/playroom/?category=puzzles) | Memory Match, Sudoku, Merge 2048, Angle Quest, Brain Blitz |
+| [Arcade](https://kudala-bharani.github.io/playroom/?category=arcade) | Snake, Road Rally |
 
 **Bringing three or four people?** Choose Ludo, Dots & Boxes, Memory Match, Snakes & Ladders, or Hangman. The first four can also fill spare seats with bots. The other 15 games seat two people in multiplayer.
 
@@ -55,11 +55,11 @@ Stop the development server before starting the local build preview. With the pr
 | --- | --- |
 | [`app/`](app/) | React screens, illustrations, controls, audio preferences, and room synchronization |
 | [`lib/`](lib/) | Game rules, bots, puzzle generators, local saves, and server-side room logic |
-| [`api/rooms.js`](api/rooms.js) | Hosted room endpoint using PostgreSQL |
+| [`api/rooms.js`](api/rooms.js) | Node.js room endpoint for Neon Functions and PostgreSQL |
 | [`server/`](server/) and [`db/`](db/) | Storage adapters and the shared schema |
 | [`test/`](test/) and [`scripts/`](scripts/) | Rule tests, concurrent room tests, and Playwright browser checks |
 
-Online play needs a server and shared storage. The [hosting guide](docs/hosting.md) covers Vercel, Neon, free plan limits, and how room data is handled.
+Online play needs a server and shared storage. The [public site](https://kudala-bharani.github.io/playroom/) serves static files from GitHub Pages. A Neon Function runs the room API next to PostgreSQL. The [hosting guide](docs/hosting.md) explains how to deploy a copy, what the free limits cover, and which data is stored.
 
 ## Contributing
 

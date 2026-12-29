@@ -163,7 +163,7 @@ export function Waiting({ room, cancel, reconnecting, fill, pending, error }: {
   const timeout = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timeout.current), []);
   async function copy(kind: "code" | "link") {
-    const text = kind === "code" ? room.code : new URL("/?room=" + room.code, window.location.href).href;
+    const text = kind === "code" ? room.code : new URL(import.meta.env.BASE_URL + "?room=" + room.code, window.location.href).href;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(kind);

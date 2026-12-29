@@ -1,6 +1,6 @@
 # Game guide
 
-[Back to Playroom](../README.md)
+[Play now](https://kudala-bharani.github.io/playroom/) · [Back to the README](../README.md)
 
 - **Board**  [Tic-Tac-Toe](#tic-tac-toe) · [Four in a Row](#four-in-a-row) · [Ludo](#ludo) · [Chess](#chess) · [Dots & Boxes](#dots--boxes) · [Mancala](#mancala) · [Snakes & Ladders](#snakes--ladders) · [Wild Lines](#wild-lines) · [Checkers and Reversi](#checkers-and-reversi)
 - **Words**  [Word Vault](#word-vault) · [Word Trails](#word-trails) · [Hangman](#hangman)

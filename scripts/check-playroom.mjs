@@ -157,7 +157,7 @@ async function onlineTest(game) {
   await btn(a,"Copy invite link").click();
   await wait(a,".invite","Link copied");
   const link=await a.evaluate(()=>navigator.clipboard.readText());
-  assert.equal(link,base.origin+"/?room="+code);
+  assert.equal(link,new URL("?room="+code,base).href);
   assert.equal(a.url(),link);
   await a.reload();
   await a.locator(".room-code").waitFor();

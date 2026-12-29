@@ -11,7 +11,7 @@ export function categoryFromURL(params: URLSearchParams): Category {
   return categories.find(name => name.toLowerCase() === requested) ?? "All";
 }
 export function categoryURL(selection: Category) {
-  return selection === "All" ? "/" : "/?category=" + selection.toLowerCase();
+  return import.meta.env.BASE_URL + (selection === "All" ? "" : "?category=" + selection.toLowerCase());
 }
 
 const all = Object.keys(games) as GameId[];

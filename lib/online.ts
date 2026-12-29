@@ -133,7 +133,10 @@ export async function requestRoom(body: Message, signal?: AbortSignal): Promise<
   signal?.addEventListener("abort", cancel, {once: true});
   try {
     if (signal?.aborted) controller.abort();
-    const response = await fetch("/api/rooms", {
+    const response = await fetch(import.meta.env.VITE_ROOMS_URL || "/api/rooms", {
+      referrerPolicy: "no-referrer",
+      credentials: "omit",
+      redirect: "error",
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

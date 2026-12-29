@@ -2,17 +2,19 @@
 // Run only against a server you control. No database credentials are needed.
 import assert from "node:assert/strict";
 
-const api = new URL("/api/rooms", process.env.PLAYROOM_URL || "http://127.0.0.1:5173");
+const api = new URL("/api/rooms", process.env.VITE_ROOMS_URL || process.env.PLAYROOM_URL || "http://127.0.0.1:5173");
+const origin = process.env.PLAYROOM_ORIGIN;
 const post = async (message) => {
   const res = await fetch(api, {
     method: "POST",
     redirect: "error",
     signal: AbortSignal.timeout(20_000),
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(origin && { Origin: origin, "Sec-Fetch-Site": "cross-site" }) },
     body: JSON.stringify(message),
   });
   assert.equal(res.status, 200, message.action + " returned HTTP " + res.status);
   assert.match(res.headers.get("cache-control") ?? "", /no-store/);
+  if (origin) assert.equal(res.headers.get("access-control-allow-origin"), origin);
   return res.json();
 };
 

@@ -22,7 +22,13 @@ npm run test:rooms
 
 This creates and closes two rooms. It plays a winning Tic-Tac-Toe line, starts a rematch, and uses four different seats to set and solve a secret Hangman word. It needs neither a browser nor database access.
 
-The default address is `http://127.0.0.1:5173/`. To check a deployment you control, set `PLAYROOM_URL` to its origin, for example `PLAYROOM_URL=https://your-project.vercel.app npm run test:rooms`. Use a local server for the larger suites to avoid consuming hosting quotas.
+The default server is `http://127.0.0.1:5173/`. Use `PLAYROOM_URL` for a different local address. For a separate room server you control, specify the full endpoint and the browser origin below. This also checks the cross-origin response headers. Run the larger browser suites locally to avoid consuming hosting quotas.
+
+```sh
+PLAYROOM_ORIGIN=https://your-name.github.io \
+VITE_ROOMS_URL=https://your-function.example/api/rooms \
+npm run test:rooms
+```
 
 ## Browser checks
 

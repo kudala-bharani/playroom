@@ -19,7 +19,7 @@ export function prepareAudio() {
       gain.gain.value = .52;
       gain.connect(ctx.destination);
       for (const key of ["pop", "chip", "win"] as const) {
-        fetch("/sounds/" + key + ".wav")
+        fetch(import.meta.env.BASE_URL + "sounds/" + key + ".wav")
           .then(r => r.arrayBuffer())
           .then(data => ctx.decodeAudioData(data))
           .then(buffer => buffers.set(key, buffer))

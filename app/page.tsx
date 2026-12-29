@@ -51,7 +51,7 @@ const WordMatch = lazy(loadWordMatch);
 
 type Panel = "mode" | "table" | "solo" | "join" | "leave" | "restart" | "rules" | null;
 function visit(params: string) {
-  if (location.search !== params) window.history.pushState(null, "", "/" + params);
+  if (location.search !== params) window.history.pushState(null, "", import.meta.env.BASE_URL + params);
 }
 
 export default function Playroom() {
@@ -128,15 +128,15 @@ export default function Playroom() {
     } else if (isPackGame(game)) {
       const options = parsePackAddress(params);
       if (options) setPack(options);
-      else window.history.replaceState(null, "", "/");
+      else window.history.replaceState(null, "", import.meta.env.BASE_URL);
     } else if (isWordGame(game) && (mode === "local" || mode === "solo")) {
       const size = Number(params.get("size") ?? "5");
       if (size === 4 || size === 5 || size === 6) setWords({ game, size, mode, resume: true });
-      else window.history.replaceState(null, "", "/");
+      else window.history.replaceState(null, "", import.meta.env.BASE_URL);
     } else if ((game === "snake" || game === "sudoku") && (mode === "local" || mode === "solo")) {
       const options = arcadeOptions(params);
       if (options) setArcade(loadArcade(readSession(game), options, mode) ?? startArcade(options, mode));
-      else window.history.replaceState(null, "", "/");
+      else window.history.replaceState(null, "", import.meta.env.BASE_URL);
     } else if (game === "chess" && (mode === "local" || mode === "solo")) {
       setChess(loadChess(readSession("chess"), mode));
     } else if (game === "mancala" && (mode === "local" || mode === "solo")) {
@@ -147,7 +147,7 @@ export default function Playroom() {
       const size = Number(params.get("size") ?? "8");
       if (validMemory(mode, count, bots, size)) {
         setPocket(loadPocket(readSession(game), game, mode, count, bots, size) ?? startMemory(mode, count, bots, size));
-      } else window.history.replaceState(null, "", "/");
+      } else window.history.replaceState(null, "", import.meta.env.BASE_URL);
     } else if ((game === "ludo" || game === "boxes") && (mode === "local" || mode === "solo")) {
       const count = Number(params.get("players"));
       const bots = Number(params.get("bots"));
@@ -155,8 +155,8 @@ export default function Playroom() {
       if (validSeats(mode, count, bots) && (game !== "boxes" || [3,4,5].includes(size))) setTable(game === "ludo"
         ? restoreLudo(readSession("ludo"), mode, count, bots)
         : loadBoxes(readSession("boxes"), mode, count, bots, size));
-      else window.history.replaceState(null, "", "/");
-    } else if (game) window.history.replaceState(null, "", "/");
+      else window.history.replaceState(null, "", import.meta.env.BASE_URL);
+    } else if (game) window.history.replaceState(null, "", import.meta.env.BASE_URL);
   }, [enter, reset]);
 
   useEffect(() => {
@@ -251,7 +251,7 @@ export default function Playroom() {
     setPack(null);
     setPuzzleProgress(false);
     setPanel(null);
-    window.history.replaceState(null, "", playing ? categoryURL(category) : "/");
+    window.history.replaceState(null, "", playing ? categoryURL(category) : import.meta.env.BASE_URL);
     window.scrollTo(0,0);
   }
   function leave() {
@@ -383,7 +383,7 @@ export default function Playroom() {
       <header className="topbar">
         <button className="brand" onClick={leave} aria-label="Playroom home">
           {/* The small vector logo is also the site's favicon. */}
-          <img src="/favicon.svg" width="56" height="52" alt=""/>Playroom
+          <img src={import.meta.env.BASE_URL + "favicon.svg"} width="56" height="52" alt=""/>Playroom
         </button>
         <nav aria-label="Game controls">
           <button className="sound light" aria-label={sound ? "Mute sound" : "Enable sound"}

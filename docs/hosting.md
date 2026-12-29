@@ -1,27 +1,72 @@
 # Hosting Playroom
 
-[Back to the README](../README.md)
+[Play now](https://kudala-bharani.github.io/playroom/) · [Back to the README](../README.md)
 
-A production install needs static files, a same-origin `POST /api/rooms` endpoint and shared storage. A static host alone can serve solo and same-device games, but online rooms need the other two pieces.
+The [public game library](https://kudala-bharani.github.io/playroom/) runs on GitHub Pages. A Node.js 24 function on Neon handles room requests and stores matches in PostgreSQL. The two parts deploy independently. Solo and same-device games run in the browser, including when the room server is unavailable.
 
-The included setup uses Vercel for the Vite build and Node.js function, and Neon for PostgreSQL. For local development, `npm run dev` and `npm start` use an in-memory SQLite database. Both paths run the same game rules and room handler.
+| Deployment | Source | Contains |
+| --- | --- | --- |
+| GitHub Pages | `npm run build:pages` → `build/pages/` | Static game files, illustrations, fonts, and the public API address |
+| Neon Function | `npm run build:rooms` → `build/rooms/index.mjs` | Room handler, server-side game rules, and database client |
+| PostgreSQL | [`db/001_rooms.sql`](../db/001_rooms.sql) | Room table and indexes |
 
-## Keep it free
+## What stays free
 
-For a personal, noncommercial project, use [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Neon Free](https://neon.com/pricing), and the included `vercel.app` address. No purchased domain or paid add-on is necessary. Review the [Hobby terms](https://vercel.com/legal/terms) and [Neon plan limits](https://neon.com/docs/introduction/plans) before deploying.
+The public repository uses [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) and a [Neon Free](https://neon.com/docs/introduction/plans) project. Neither requires a paid domain. GitHub lists a soft bandwidth limit of 100 GB per month. Neon includes 100 database CU-hours, 1 GB of database storage, 5 GB of network transfer, and one million function invocations per project, with separate function compute limits.
 
-These plans have limits. Room clients poll the server during a match, so a busy game night uses more requests than browsing the library. Keep the database small, enable scale to zero, and watch usage in both dashboards. If a free allowance runs out, service may pause until it resets. Prices and limits can change.
+An open room polls for updates, so long matches use more requests than browsing the library. Scale to zero helps when the project is idle. Check both providers’ usage dashboards before sharing the game widely. Free limits can change. Exceeding a quota can suspend the affected service.
 
-## Deploy a copy
+## Publish a copy
 
-1. **Prepare the source.** Fork the repository or push a copy to your own GitHub account. Run `npm ci`, `npm run typecheck`, `npm test`, and `npm run build` on Node.js 24.
-2. **Create a database.** Choose a dedicated Neon Free project in US East (N. Virginia) near the configured Vercel region `iad1`. A 0.25 CU compute is enough to start. Run [`db/001_rooms.sql`](../db/001_rooms.sql) in the Neon SQL editor as the database owner. It creates one table and two indexes. Running it again is safe.
-3. **Limit database privileges.** Create a non-admin login for the app with read and write access to the rooms table. It needs schema usage and `SELECT`, `INSERT`, `UPDATE`, and `DELETE` on `public.rooms`. Use the connection string for that role. Keep TLS enabled.
-4. **Configure Vercel.** Import the repository on Hobby with the Vite preset and the repository root as the project root. Use `npm run build` and the `dist` output. Vercel also deploys [`api/rooms.js`](../api/rooms.js) as a [Node.js function](https://vercel.com/docs/functions/runtimes/node-js).
-5. **Add one secret.** Set `DATABASE_URL` to the app role’s connection string as a sensitive **Production** environment variable. Keep it out of Git and out of `VITE_*` variables, which are bundled for browsers. Give preview deployments their own test database if they need online rooms.
-6. **Deploy and verify.** Deploy the main branch after setting the variable. Check the production address in a signed-out browser. Open an invite in a different browser and play a round. [Run the room checks](testing.md#room-check) against the address you control.
+Start with your own repository, a recent Neon CLI, Node.js 24 and npm. Run `npm ci`, `npm run typecheck`, and `npm test`. Local development needs no cloud credentials.
 
-A changed environment variable applies to the next deployment. If the library loads but a room returns HTTP 503, check the deployment’s environment, Neon compute status, schema, and role permissions. The API withholds connection details from client errors. If visitors see a Vercel sign-in page, check that you shared the public production domain.
+### 1. Create a room database
+
+Make a dedicated Neon Free project in a [region that supports Functions](https://neon.com/docs/compute/functions/overview). The live deployment uses US East (N. Virginia) at 0.25 CU. Run [the schema](../db/001_rooms.sql) in the SQL editor as the owner. The statements allow safe reapplication.
+
+Create an app login with no administrator privileges. Grant it schema usage and `SELECT`, `INSERT`, `UPDATE`, and `DELETE` on `public.rooms`. Use this role’s TLS connection string for the room service. Keep owner credentials out of the app.
+
+### 2. Deploy the server
+
+[Link the Neon CLI](https://neon.com/docs/compute/functions/get-started) to your project and confirm the target branch. Use a secret manager to make the app role’s connection string available as `ROOMS_DATABASE_URL` in a private deployment shell. Set `PLAYROOM_ORIGIN` to the exact origin of the browser site. It includes the scheme and hostname, with no path or trailing slash.
+
+```sh
+export PLAYROOM_ORIGIN=https://your-name.github.io
+npm run build:rooms
+
+neon functions deploy rooms --src build/rooms --no-bundle \
+  --config-var "PLAYROOM_ORIGIN=$PLAYROOM_ORIGIN" \
+  --env "ROOMS_DATABASE_URL=${ROOMS_DATABASE_URL:?Set the app role connection string}" \
+  --wait
+neon functions get rooms
+```
+
+Use the function’s public invocation URL plus `/api/rooms` as the endpoint below. The deployed function uses a small shared connection pool. It requires the app role secret on Neon and ignores the automatically injected owner connection. See [Neon function deployment](https://neon.com/docs/compute/functions/deploy) and [secret handling](https://neon.com/docs/compute/functions/environment-variables).
+
+Keep credentials out of Git, browser code, screenshots, and build logs. Never use a `VITE_` prefix for a secret. Omit the secret flag on later deployments to retain its value. Never pass an empty string.
+
+### 3. Build the site
+
+Replace the addresses with your own. Include the repository path and final slash in `PLAYROOM_SITE_URL`. The browser uses that path for invite links, filters, refreshes, and game files.
+
+```sh
+export PLAYROOM_SITE_URL=https://your-name.github.io/playroom/
+export VITE_ROOMS_URL=https://your-function.example/api/rooms
+npm run test:rooms
+npm run build:pages
+```
+
+Publish **only the contents of `build/pages/`**, including `.nojekyll`, to the root of the `gh-pages` branch. Keep source code on `main`. In [Settings → Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), select **Deploy from a branch**, choose **gh-pages** and **/ (root)**, and enforce HTTPS.
+
+### 4. Verify a release
+
+Open the Pages URL signed out. Create a room and open the invitation in another browser. Check that both players see the same board after a move, a reload, and a rematch. Make sure invite links keep the repository path. If online rooms fail, check the origin, endpoint, deployment status, secret name, database permissions, and available quota.
+
+Changes to `main` alone do not update these two deployments. Rebuild and publish the affected target. Changes to shared rules usually need both. Test compatibility with in-progress games before updating a live server.
+
+## Same-origin alternative
+
+A Node.js host such as Vercel can deploy the repository using [`vercel.json`](../vercel.json). Use the Vite preset, `npm run build`, and the `dist` output. Set a server-only `DATABASE_URL` for the app role, leave the cross-origin variables unset, and serve [`api/rooms.js`](../api/rooms.js) as a [Node.js function](https://vercel.com/docs/functions/runtimes/node-js). Keep production database credentials out of untrusted previews.
 
 ## Room data
 
