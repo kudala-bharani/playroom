@@ -21,7 +21,7 @@ if (!site.pathname.endsWith("/") || api.pathname !== "/api/rooms") {
 
 const policy = [
   "default-src 'self'", "script-src 'self'", "worker-src 'self'",
-  "connect-src 'self' " + api.origin, "style-src 'self' 'unsafe-inline'",
+  "connect-src 'self' " + api.origin + " " + api.origin.replace(/^http/, "ws"), "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:", "font-src 'self'", "object-src 'none'",
   "base-uri 'none'", "form-action 'self'",
 ].join("; ");

@@ -44,6 +44,7 @@ export type NightCommand = SwitchGame | {action:"role"; watch:boolean} | {action
   | {action:"suggest"; game:GameId|null} | {action:"remove"; member:number}
   | {action:"rules"; clock:number; limit:number} | {action:"lobby" | "claim"};
 type RoomBase = {
+  live?:boolean;
   night?: Night;
   serverTime?: number;
   offset?: number;
@@ -173,7 +174,10 @@ export class RoomError extends Error {
 
 type Presence = {unchanged:true; version:number; serverTime:number; expiresAt:number; members:boolean[]};
 
-export async function requestRoom(body: Message, signal?: AbortSignal, cached?:Session): Promise<Session> {
+export const roomEndpoint = import.meta.env?.VITE_ROOMS_URL || "/api/rooms";
+
+export async function requestRoom(body: Message, signal?: AbortSignal, cached?:Session,
+  updates?:import("./roomUpdates").Updates): Promise<Session> {
   const controller = new AbortController();
   const cancel = () => controller.abort();
   const timeout = window.setTimeout(cancel, 8500);
@@ -181,7 +185,8 @@ export async function requestRoom(body: Message, signal?: AbortSignal, cached?:S
   try {
     if (signal?.aborted) controller.abort();
     const sent = Date.now();
-    const response = await fetch(import.meta.env.VITE_ROOMS_URL || "/api/rooms", {
+    const streamed = updates ? await updates.read(body,controller.signal) : undefined;
+    const response = streamed ?? await fetch(roomEndpoint, {
       referrerPolicy: "no-referrer",
       credentials: "omit",
       redirect: "error",
@@ -193,7 +198,9 @@ export async function requestRoom(body: Message, signal?: AbortSignal, cached?:S
       cache: "no-store",
     });
     const result = await response.json() as Session | Presence | { error: string; message: string; room?: Session };
+    const live = response.headers.get("Playroom-Updates") === "websocket-v1";
     if ("error" in result) {
+      if (result.room) result.room.live = live;
       if (result.room?.serverTime) result.room.offset = result.room.serverTime - Math.round((sent+Date.now())/2);
       throw new RoomError(result.error, result.message, result.room);
     }
@@ -210,6 +217,7 @@ export async function requestRoom(body: Message, signal?: AbortSignal, cached?:S
         offset:result.serverTime-Math.round((sent+Date.now())/2)} as Session;
     }
     if (!response.ok || !result?.position || !result.token) throw new Error("Invalid response");
+    result.live = live;
     if (result.serverTime) result.offset = result.serverTime - Math.round((sent+Date.now())/2);
     return result;
   } catch (error) {

@@ -74,6 +74,12 @@ A Node.js host such as Vercel can deploy the repository using [`vercel.json`](..
 
 The web manifest, controller icons and generated `offline.js` live under the site’s base path. Serve the built files over HTTPS or localhost. The installed app registers the worker so it can open the library, fonts and game modules offline. Opening a regular browser tab does not initiate the full download. The worker only caches a fixed list of public files. It skips API calls, query strings and room invitations, and uses the clean start page as the offline navigation fallback. Close all open Playroom windows to finish activating a new offline version.
 
+## Live updates
+
+On Neon, the same `/api/rooms` endpoint supports [WebSockets](https://neon.com/docs/compute/functions/websockets). A room only opens the connection when the server advertises support. Moves, invitations and host commands still use normal HTTP requests. An authenticated socket carries read requests and the same seat-specific responses as HTTP. A committed change sends nearby clients a version number so they can request a fresh view immediately. No room code or credential is sent in the socket URL.
+
+A regular read also catches missed updates across server instances. On a blocked or dropped connection the client falls back to HTTP while it reconnects. The Pages build allows only the configured API origin and its matching socket address in addition to the site itself. On a host without socket support no extra configuration is needed.
+
 ## Room data
 
 - The browser stores sound preferences and personal records locally. The tab keeps unfinished games and its room credential. Shared-device saves can include secret words, clues, and drawings.

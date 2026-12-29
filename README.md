@@ -66,7 +66,7 @@ Stop the development server before starting the local build preview. With the pr
 | [`server/`](server/) and [`db/`](db/) | Storage adapters and the shared schema |
 | [`test/`](test/) and [`scripts/`](scripts/) | Rule tests, concurrent room tests, and Playwright browser checks |
 
-Online play needs a server and shared storage. The [public site](https://kudala-bharani.github.io/playroom/) serves static files from GitHub Pages. A Neon Function runs the room API next to PostgreSQL. The [hosting guide](docs/hosting.md) explains how to deploy a copy, where to check free limits, and which data is stored.
+Online play needs a server and shared storage. The [public site](https://kudala-bharani.github.io/playroom/) serves static files from GitHub Pages. A Neon Function runs the room API next to PostgreSQL. Live rooms use WebSockets for updates and switch to HTTP when needed. The [hosting guide](docs/hosting.md) explains how to deploy a copy, where to check free limits, and which data is stored.
 
 ## Contributing
 

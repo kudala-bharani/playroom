@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readSession, writeSession } from "../lib/local";
-import { newRequest, requestRoom, RoomError, type Message, type Session, type PartyOptions, type NightCommand, type ArcadeOptions, type QuickOptions, type TableSeats } from "../lib/online";
+import { roomUpdates, type Updates } from "../lib/roomUpdates";
+import { newRequest, requestRoom, roomEndpoint, RoomError, type Message, type Session, type PartyOptions, type NightCommand, type ArcadeOptions, type QuickOptions, type TableSeats } from "../lib/online";
 import type { Game } from "../lib/rules.js";
 import type { DiscGame, TableGame } from "../lib/local";
 
@@ -91,6 +92,15 @@ export function useRoom() {
   const token = room?.token;
   const version = room?.version ?? 0;
   const closed = room?.status === "closed" || expired;
+  const updates = useRef<Updates | undefined>(undefined);
+  const wake = useRef<(revision:number)=>void>(()=>{});
+  const live = !!room?.night && !!room.live;
+  useEffect(() => {
+    if (!code || !token || !live || closed) return;
+    const channel = roomUpdates(roomEndpoint, revision => wake.current(revision));
+    updates.current = channel;
+    return () => { updates.current = undefined; channel.close(); };
+  }, [code,token,live,closed]);
   // Poll quickly when an opponent is likely to move, then ease off during
   // longer pauses. Our own turn only needs occasional presence updates.
   const watchingCards = room?.game === "memory" && (room.position.open.length === 2 || room.position.turn !== room.seat);
@@ -117,6 +127,7 @@ export function useRoom() {
     const { signal } = controller;
     let timer: number;
     let polling = false;
+    let dirty = false;
     let unloading = false;
     let failures = 0;
     let refreshed = Date.now();
@@ -124,12 +135,13 @@ export function useRoom() {
     const poll = async () => {
       if (polling || unloading || signal.aborted) return;
       polling = true;
+      dirty = false;
       window.clearTimeout(timer);
       try {
         if (busy.current) return;
         if (navigator.onLine === false) { setReconnecting(true); return; }
         const next = await requestRoom({ action: "sync", code, token, since: room?.night ? version : undefined },
-          signal, room ?? undefined);
+          signal, room ?? undefined, updates.current);
         if (signal.aborted || unloading || busy.current) return;
         accept(next);
         if (next.version > version) setError("");
@@ -154,8 +166,13 @@ export function useRoom() {
         const elapsed = Date.now() - start;
         const interval = elapsed > 120000 ? 3200 : elapsed > 16000 ? Math.max(900, cadence) : cadence;
         if (!signal.aborted && !unloading) timer = window.setTimeout(poll, document.hidden ? 12000 :
-          failures ? Math.min(8000, 1000 * 2 ** failures) : interval);
+          failures ? Math.min(8000, 1000 * 2 ** failures) : dirty && !busy.current ? 30 : interval);
       }
+    };
+    wake.current = revision => {
+      if (revision <= version || signal.aborted || unloading || document.hidden) return;
+      if (polling || busy.current) dirty = true;
+      else void poll();
     };
     timer = window.setTimeout(poll, Math.min(cadence, 650));
     const disconnected = () => setReconnecting(true);
@@ -176,6 +193,7 @@ export function useRoom() {
     window.addEventListener("focus", poll);
     document.addEventListener("visibilitychange", visible);
     return () => {
+      wake.current = ()=>{};
       controller.abort();
       window.clearTimeout(timer);
       window.removeEventListener("beforeunload", suspend);

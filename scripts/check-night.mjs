@@ -32,7 +32,7 @@ async function checkBounds(p,selectors) {
     const r=el.getBoundingClientRect();
     if (!r.width) return false;
     return r.left<-1 || r.right>innerWidth+1 || el.scrollWidth>el.clientWidth+2;
-  }).map(el=>el.className+" "+el.innerText.slice(0,22)),selectors);
+  }).map(el=>[el.className,innerWidth,el.clientWidth,el.scrollWidth]),selectors);
   assert.deepEqual(issues,[]);
 }
 

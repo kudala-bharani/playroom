@@ -37,6 +37,7 @@
     "test:tabs": "node scripts/check-tabs.mjs",
     "test:night": "node scripts/check-night.mjs",
     "test:mobile": "node scripts/check-mobile.mjs",
+    "test:live": "node scripts/check-live.mjs",
     "test:offline": "node scripts/check-offline.mjs",
     "test:watch": "node scripts/check-watch.mjs",
     "test:sketch": "node scripts/check-sketch.mjs",
@@ -59,7 +60,8 @@
     "playwright-core": "1.66.1",
     "rolldown": "1.6.0",
     "typescript": "7.1.2",
-    "vite": "8.4.6"
+    "vite": "8.4.6",
+    "ws": "8.23.4"
   },
   "license": "MIT"
 }

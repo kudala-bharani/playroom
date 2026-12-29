@@ -60,6 +60,18 @@ Install Google Chrome. The Playwright scripts run headless with gameplay muted. 
 
 Some checks expect the split files from `npm run build`. Use `npm start` for those checks. Set `SCREENSHOTS=test-results` to save captures locally. Review captures before sharing them. They can contain invitations, player names, drawings, or secret prompts.
 
+## Connection recovery
+
+To check live updates, run a separate local preview with the WebSocket adapter enabled. Stop any earlier preview on the same port first.
+
+```sh
+PLAYROOM_LIVE=1 npm start
+```
+
+In another terminal run `npm run test:live`. This plays a two-browser game, interrupts one socket, continues over HTTP and verifies that the restored connection keeps every move. The default preview uses HTTP for the other browser checks so they can exercise lost responses, retries and fallback behavior directly.
+
+## Mobile and longer games
+
 For mobile WebKit coverage and longer Ludo runs, use the following commands in a POSIX shell. The full matches play through real rolls and can take several minutes.
 
 ```sh

@@ -50,7 +50,7 @@
 .night-after, .night-after button, .night-after span { display:flex; align-items:center; gap:7px; }
 .night-code, .night-share {
   justify-content:center; min-height:50px; font-weight:870;
-  flex:1 0 auto; padding:0 9px;
+  flex:1 1 auto; padding:0 9px;
 }
 .night-code strong { font:620 1.36rem/1 var(--display); letter-spacing:.07em; user-select:text; }
 .night-share { font-size:.975rem; color:white; background:var(--ink); }
@@ -297,12 +297,18 @@ fieldset .rule-note { margin-top:9px; }
 .invite-qr strong { font:620 1.16rem/1.1 var(--display); }
 .invite-qr button { min-height:41px; }
 .night-members { container-type:inline-size; }
-@container (max-width:262px) {
+@container (max-width:305px) {
   .night-invite .night-share svg { display:none; }
   .night-invite .night-code { gap:3px; }
-  .night-invite .night-code strong { font-size:1.1rem; }
+  .night-invite .night-code strong { font-size:1.1rem; letter-spacing:.045em; }
   .night-invite .invite-scan { width:39px; }
   .night-invite button { padding-inline:5px; }
+  .night-invite .night-share { flex-shrink:0; }
+}
+@container (max-width:253px) {
+  .night-invite .night-code strong { font-size:1rem; letter-spacing:.035em; }
+  .night-invite .night-code svg { width:15px; height:15px; }
+  .night-invite .night-share { font-size:.865rem; }
 }
 @media(max-width:440px) {
   .waiting:has(.invite) { padding-top:26px; }
