@@ -1,0 +1,177 @@
+.sudoku-frame {
+  position: relative;
+  width: 100%;
+  height: var(--board);
+  border-radius: clamp(12px, calc(var(--board) / 28), 25px);
+  background: var(--light);
+  border: 3px solid var(--ink);
+  box-shadow: 0 6px var(--ink);
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.sudoku-grid:not([hidden]) {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-rows: repeat(9, minmax(0, 1fr));
+}
+.sudoku-cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  font: 560 calc(var(--board) * .058)/1 var(--display);
+  background: var(--light);
+  border-right: 1px solid #c1bcc9;
+  border-bottom: 1px solid #c1bcc9;
+}
+.sudoku-cell:nth-child(3n) { border-right: 2.5px solid var(--ink); }
+.sudoku-cell:nth-child(9n) { border-right: none; }
+.sudoku-cell:nth-child(n+19):nth-child(-n+27),
+.sudoku-cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2.5px solid var(--ink); }
+.sudoku-cell:nth-child(n+73) { border-bottom: none; }
+.sudoku-cell:focus-visible { outline: 3px solid #6043d4; outline-offset: -3px; }
+.sudoku-cell.near { background: #f1ebff; }
+.sudoku-cell.same { background: #d9c7ff; }
+.sudoku-cell.selected { background: #ffe076; }
+.sudoku-cell.recent::after {
+  position: absolute;
+  content: "";
+  width: 50%;
+  height: 6%;
+  bottom: 6%;
+  border-radius: 99px;
+  background: currentColor;
+}
+.sudoku-cell.player-1 { color: #284fc9; }
+.sudoku-cell.player-2 { color: #bf3148; }
+.sudoku-cell .entry { animation: fill-digit .23s var(--ease); }
+.sudoku-cell.missed { animation: miss-digit .6s ease-out; }
+.sudoku-cell .hint-digit { opacity: .63; color: #5b3907; }
+@keyframes fill-digit { from { transform: scale(.5); opacity: .2; } }
+@keyframes miss-digit {
+  0%, 55% { background-color: #ffa49b; }
+  15%, 45% { box-shadow: inset 0 0 0 3px #d84449; }
+}
+.pencil-marks {
+  width: 95%;
+  height: 94%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+  color: #464159;
+  font: 580 calc(var(--board) * .031)/1 var(--display);
+}
+.sudoku-pause {
+  display: grid;
+  height: 100%;
+  place-content: center;
+  gap: 19px;
+  background: #ece3ff;
+}
+.sudoku-pause h2 { font: 650 clamp(1.9rem, 4vw, 2.6rem)/1.1 var(--display); }
+.sudoku-match { --gap: clamp(13px, 2.48svh, 25px); }
+.puzzle-status { font-weight: 790; color: var(--subtle); line-height: 1.24; text-wrap: balance; }
+.puzzle-status.explaining { color: #513a13; }
+.sudoku-stats b { font-size: 1.68rem; }
+.sudoku-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 13px;
+}
+.digit-key {
+  position: relative;
+  height: clamp(52px, 8.7svh, 73px);
+  border-radius: 18px;
+  font: 600 1.95rem/1 var(--display);
+  transition: background-color .18s, box-shadow .14s, transform .16s var(--ease);
+}
+.digit-key small {
+  position: absolute;
+  color: #6b647c;
+  font: 850 .88rem/1 Nunito, sans-serif;
+  right: 11px;
+  bottom: 8px;
+}
+.digit-key.suggested { background: #ffe076; }
+.digit-key[aria-pressed=true], .pencil-tools [aria-pressed=true] { background: #d7c6ff; }
+.digit-key.complete { opacity: .27; }
+@media (hover:hover) {
+  .sudoku-cell:not(.selected):hover { background: #ffefbb; }
+  .pencil-tools .tool[aria-pressed=true]:hover:not(:disabled) { background: #c3aaff; }
+}
+@container (max-width: 415px) {
+  .sudoku-match .pencil-tools { gap: 7px; }
+  .sudoku-match .pencil-tools .tool:not(.help) { padding-inline: 10px; font-size: .915rem; }
+  .sudoku-match .pencil-tools:has(.help) .tool:not(.help) { padding-inline: 9px; font-size: .867rem; }
+}
+@container (max-width: 350px) {
+  .sudoku-match .pencil-tools:has(.help) .tool:not(.help) svg { display: none; }
+  .sudoku-stats b { font-size: 1.4rem; }
+}
+@media (max-height: 742px), (max-width: 900px) {
+  .sudoku-match { --gap: 15px; }
+  .sudoku-keys { gap: 11px; }
+  .digit-key { font-size: 1.76rem; }
+}
+@media (max-width: 790px), (max-height: 604px) {
+  .sudoku-match {
+    --board: min(100vw - 30px, max(242px, 100svh - 466px), 622px);
+    --gap: 14px;
+    gap: 15px;
+  }
+  .sudoku-frame { box-shadow: 0 5px var(--ink); }
+  .sudoku-keys { grid-template-columns: repeat(9, 1fr); gap: clamp(3px, 1.25cqw, 6px); }
+  .digit-key {
+    height: 53px;
+    display: grid;
+    place-content: center;
+    gap: 4px;
+    border-radius: 12px;
+    border-width: 2px;
+    font-size: 1.43rem;
+    box-shadow: 0 2px var(--ink);
+  }
+  .digit-key small { position: static; font-size: .735rem; }
+  .sudoku-stats b { font-size: 1.34rem; }
+  .sudoku-match .puzzle-status { font-size: .91rem; }
+}
+@media (min-width: 675px) and (max-width: 790px) and (min-height: 605px) {
+  .sudoku-match { --board: min(100vw - 32px, max(244px, 100svh - 427px), 644px); }
+}
+@media (max-width: 790px) and (max-height: 806px), (max-height: 520px) {
+  .sudoku-match { --gap: 10px; gap: 12px; }
+  .sudoku-match .puzzle-status { font-size: .849rem; }
+  .sudoku-stats b { font-size: 1.23rem; }
+  .digit-key { font-size: 1.29rem; height: 46px; border-radius: 11px; gap: 2px; }
+}
+@media (max-width: 790px) and (max-height: 806px) and (min-height: 605px) {
+  .sudoku-match { --board: min(100vw - 26px, max(232px, 100svh - 387px)); }
+}
+@media (max-width: 560px) and (max-height: 660px), (min-width: 561px) and (max-height: 449px) {
+  .sudoku-match { --gap: 8px; gap: 9px; }
+  .sudoku-stats b { font-size: 1.13rem; }
+  .digit-key { height: 39px; font-size: 1.15rem; border-radius: 9px; }
+  .digit-key small { font-size: .65rem; }
+  .sudoku-match .puzzle-status { font-size: .81rem; }
+}
+@media (max-width: 560px) and (max-height: 660px) {
+  .sudoku-match { --board: min(100vw - 22px, max(229px, 100svh - 334px)); }
+}
+@media (min-width: 561px) and (max-height: 369px) {
+  .sudoku-match { --gap: 7px; gap: 6px; }
+  .digit-key { height: 36px; }
+  .sudoku-match .strategy-tools .tool:not(.help) { padding: 3px 7px; font-size: .8rem; }
+}
+@container (max-width: 296px) {
+  .sudoku-match .pencil-tools:has(.help) .tool:not(.help) { padding-inline: 6px; font-size: .78rem; }
+  .sudoku-stats span { font-size: .72rem; }
+  .sudoku-stats b { font-size: 1.04rem; }
+  .sudoku-stats svg { display: none; }
+}

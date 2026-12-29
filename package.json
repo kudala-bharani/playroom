@@ -1,0 +1,53 @@
+{
+  "name": "playroom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "20 ad-free browser games to play solo, on one device, or online with room codes.",
+  "type": "module",
+  "homepage": "https://github.com/kudala-bharani/playroom#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kudala-bharani/playroom.git"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "vite preview --port 5173",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/*.test.js",
+    "test:rooms": "node scripts/check-rooms.mjs",
+    "test:browser": "node scripts/check-playroom.mjs",
+    "test:strategy": "node scripts/check-strategy.mjs",
+    "test:pocket": "node scripts/check-pocket.mjs",
+    "test:ludo": "node scripts/check-ludo.mjs",
+    "test:words": "node scripts/check-words.mjs",
+    "test:ladders": "node scripts/check-ladders.mjs",
+    "test:discs": "node scripts/check-discs.mjs",
+    "test:lines": "node scripts/check-lines.mjs",
+    "test:rally": "node scripts/check-rally.mjs",
+    "test:quiz": "node scripts/check-quiz.mjs",
+    "test:hangman": "node scripts/check-hangman.mjs",
+    "test:library": "node scripts/check-library.mjs",
+    "test:arcade": "node scripts/check-arcade.mjs",
+    "test:tabs": "node scripts/check-tabs.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,169 @@
+/* The board is the focal point. Its size follows the shorter viewport axis. */
+.in-game { overflow: clip; }
+.match {
+  --size: clamp(315px, calc(100svh - 357px), 500px);
+  text-align: center;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: clamp(30px, 5svh, 58px) 20px 24px;
+}
+.match-title { position: absolute; top: clamp(17px, 3vh, 38px); }
+.match-title h1 { font-size: 2.2rem; }
+.match-title p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--subtle);
+  font-weight: 800;
+  font-size: .99rem;
+  margin: 6px 0 0;
+  text-transform: capitalize;
+}
+.scores {
+  width: min(100%, max(505px, var(--size)));
+  display: grid;
+  grid-template-columns: 1fr 100px 1fr;
+  align-items: center;
+  margin-bottom: 26px;
+}
+.tally { display: grid; gap: 2px; grid-column: 2; grid-row: 1; }
+.tally b { font-weight: 900; font-size: 1rem; }
+.tally span { color: var(--subtle); font-size: .9rem; font-weight: 700; }
+.player {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: var(--stroke);
+  border-radius: 18px;
+  background-color: var(--light);
+  padding: 9px 15px;
+  font-size: 1.0625rem;
+  font-weight: 850;
+  min-height: 60px;
+  transition: background-color .18s, transform .18s var(--ease), box-shadow .18s;
+}
+.player .symbol { height: 31px; width: 31px; }
+.player strong { margin-left: auto; font: 600 1.6rem/1 var(--display); }
+.player.active { box-shadow: 0 3px var(--ink); transform: translateY(-2px); }
+.player-1.active { background-color: #ffd0c5; }
+.player-2.active { background-color: #c4e0ff; }
+.match-four .player-2.active { background-color: #ffea9d; }
+.match-body { position: relative; width: min(100%,var(--size)); }
+.match-four .match-body { width: min(100%,calc(var(--size) * 8 / 7)); }
+.turn {
+  min-height: 44px;
+  margin-top: 15px;
+  font: 600 1.7rem/1.1 var(--display);
+  letter-spacing: -.016em;
+  gap: 10px;
+}
+.turn.result { font-size: 1.96rem; animation: show .27s var(--ease); }
+.other-status:not(:empty) { font-size: 1rem; padding: 5px 0; color: var(--subtle); }
+.match-actions { margin-top: 13px; gap: 13px; min-height: 52px; }
+.match-actions .pill { min-width: 182px; }
+.tool {
+  border-radius: 99px;
+  border: 2px solid var(--ink);
+  padding: 10px 16px;
+  font-size: .975rem;
+  font-weight: 820;
+  gap: 7px;
+  background: var(--light);
+  box-shadow: 0 2px var(--ink);
+  min-height: 45px;
+  transition: background-color .15s, box-shadow .15s, transform .15s;
+}
+.tool svg { width: 18px; height: 18px; }
+.tool:not(:disabled):active { box-shadow: none; transform: translateY(2px); }
+.confetti { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.confetti i {
+  position: absolute;
+  top: 48%;
+  width: 10px;
+  height: 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  animation: toss 1.8s both;
+}
+.confetti i:nth-child(3n) { height: 11px; border-radius: 50%; }
+.confetti i:nth-child(4n) { width: 7px; height: 14px; }
+@keyframes toss {
+  0% { opacity: 0; transform: translateY(30px) scale(.3); animation-timing-function: ease-out; }
+  5% { opacity: 1; }
+  36% { opacity: 1; transform: translate(calc(var(--travel) * .8),var(--lift)) rotate(calc(var(--spin) * .4)); animation-timing-function: ease-in; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--travel),260px) rotate(var(--spin)); }
+}
+@media (min-width:861px) and (min-height:940px) {
+  .match { padding-top: min(9vh, 115px); }
+}
+@media (min-width:861px) and (max-height:745px) {
+  .in-game .topbar { padding-top: 17px; }
+  .match { --size: clamp(310px, calc(100svh - 304px), 444px); padding-top: 30px; padding-bottom: 12px; }
+  .match-title { top: 14px; }
+  .match-title h1 { font-size: 2rem; }
+  .match-title p { margin-top: 2px; }
+  .player { min-height: 54px; }
+  .scores { margin-bottom: 18px; }
+  .turn { margin-top: 8px; }
+  .match-actions { margin-top: 6px; }
+}
+@media (max-width:860px) {
+  .match-title { position: static; margin-bottom: 25px; }
+  .match { --size: clamp(310px, calc(100svh - 425px), 470px); padding-top: 34px; }
+}
+@media (max-width:560px) {
+  .match { --size: min(100vw - 32px, 435px); padding: clamp(24px,5svh,54px) 16px 22px; }
+  .match-title h1 { font-size: 2rem; }
+  .match-title p { font-size: .97rem; }
+  .scores { grid-template-columns: minmax(0,1fr) 76px minmax(0,1fr); margin-bottom: 23px; }
+  .player { padding: 8px 9px; gap: 6px; font-size: .91rem; min-height: 54px; border-radius: 16px; }
+  .player .symbol { width: 22px; height: 22px; }
+  .player strong { font-size: 1.4rem; }
+  .tally { gap: 0; }
+  .tally b { font-size: .9rem; }
+  .tally span { font-size: .8rem; }
+  .match-actions { gap: 9px; margin-top: 11px; }
+  .tool { font-size: .92rem; gap: 5px; padding: 10px 12px; }
+  .tool svg { width: 17px; height: 17px; }
+  .turn { font-size: 1.55rem; }
+}
+@media (max-width:389px) {
+  .scores { grid-template-columns: minmax(0,1fr) 69px minmax(0,1fr); }
+  .player { padding: 7px; gap: 4px; font-size: .85rem; }
+  .player .symbol { width: 20px; height: 20px; }
+  .player strong { font-size: 1.25rem; }
+  .tally b { font-size: .83rem; }
+  .tool { font-size: .86rem; padding: 9px; }
+  .match-actions { gap: 7px; }
+}
+@media (max-width:354px) {
+  .match { padding-inline: 10px; }
+  .player { flex-wrap:wrap; justify-content: center; padding: 5px; }
+  .player > span:nth-child(2) { order: 3; width: 100%; }
+  .player strong { margin-left: 3px; }
+  .tool { gap: 4px; padding-inline: 7px; }
+  .tool svg { width: 15px; height: 15px; }
+}
+@media (max-width:860px) and (max-height:755px) {
+  .match { padding-top: 20px; padding-bottom: 12px; }
+  .match-title { margin-bottom: 17px; }
+  .match-title h1 { font-size: 1.75rem; }
+  .match-title p { margin-top: 3px; }
+  .scores { margin-bottom: 16px; }
+  .turn { margin-top: 5px; min-height: 40px; }
+  .match-actions { margin-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .confetti { display: none; }
+}

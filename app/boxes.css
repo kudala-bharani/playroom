@@ -1,0 +1,173 @@
+/* The hit areas extend beyond the lines and dots, so a tap doesn't need to be exact. */
+.boxes-frame {
+  padding: 8.7%;
+  background-color: #fffefb;
+  background-image: radial-gradient(circle at 14% 9%, #fffcf3, transparent 50%);
+}
+.boxes-grid {
+  --step: calc(100% / var(--side));
+  --weight: clamp(6px, var(--board) / 51, 13px);
+  --dot: clamp(12px, var(--board) / 25, 26px);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+}
+.box-cell, .box-dot, .box-edge {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--step);
+  height: var(--step);
+}
+.box-cell { pointer-events: none; }
+.box-cell:is(.preview,.claimed) { background: color-mix(in srgb, var(--owner) 44%, white); }
+.box-cell svg { width: 47%; height: 47%; }
+.box-cell.preview { opacity: .56; }
+.box-cell.preview svg { opacity: .5; }
+.box-cell.fresh svg { animation: stamp-box .34s var(--ease) both; }
+@keyframes stamp-box {
+  0% { transform: scale(.2) rotate(-28deg); opacity: .1; }
+  66% { transform: scale(1.12) rotate(5deg); opacity: 1; }
+  100% { transform: none; }
+}
+.box-edge, .box-dot { transform: translate(-50%, -50%); }
+.boxes-grid button:disabled { opacity: 1; }
+.box-edge.across { width: calc(var(--step)*.74); height: calc(var(--step)*.57); }
+.box-edge.down { width: calc(var(--step)*.57); height: calc(var(--step)*.74); }
+.box-edge span, .box-edge.latest::after {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 99px;
+  background: #e0dfe7;
+  width: 136%;
+  height: calc(var(--weight)*.46);
+  transition: background-color .15s, height .13s, width .13s;
+}
+.box-edge.down span, .box-edge.down.latest::after { height: 136%; width: calc(var(--weight)*.46); }
+.box-edge:is(.preview,.claimed) span { background: var(--owner); }
+.box-edge:is(.preview,.claimed).across span { height: var(--weight); }
+.box-edge:is(.preview,.claimed).down span { width: var(--weight); }
+.box-edge.preview span { box-shadow: 0 0 0 3px var(--glow); }
+.box-edge.latest::after {
+  content: "";
+  width: 45%;
+  height: calc(var(--weight)*.35);
+  background: var(--ink);
+  animation: show .22s var(--ease);
+}
+.box-edge.down.latest::after { height: 45%; width: calc(var(--weight)*.35); }
+.box-edge:focus-visible { outline-offset: -3px; border-radius: 10px; }
+.box-dot {
+  z-index: 2;
+  width: max(21px, var(--step)*.4);
+  height: max(21px, var(--step)*.4);
+  border-radius: 50%;
+  touch-action: none;
+}
+.box-dot::after {
+  content: "";
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--ink);
+  transition: box-shadow .16s, transform .16s var(--ease);
+  pointer-events: none;
+}
+.box-dot.neighbor::after { box-shadow: 0 0 0 calc(var(--dot)*.23) var(--glow); }
+.box-dot.picked::after { box-shadow: 0 0 0 calc(var(--dot)*.28) var(--turn-color); transform: scale(1.08); }
+@media (hover: hover) {
+  .box-dot:enabled:hover::after { transform: scale(1.18); box-shadow: 0 0 0 calc(var(--dot)*.2) var(--turn-color); }
+}
+.box-players { display: grid; gap: 11px; padding-top: 2px; }
+.box-player { padding: 8px 15px; gap: 12px; }
+.box-player[aria-current] { background: #fff0b4; }
+.box-avatar { width: 40px; height: 40px; }
+.box-points { margin-left: auto; font: 620 1.65rem/1 var(--display); }
+.box-player .won ~ .box-points { margin-left: 3px; }
+.box-progress {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: left;
+  font-size: .918rem;
+  font-weight: 790;
+  gap: 7px;
+  color: var(--subtle);
+}
+.box-progress > span:last-child { text-align: right; }
+.boxes-meter {
+  grid-column: 1/-1;
+  display: flex;
+  height: 15px;
+  border-radius: 99px;
+  background: #efebe6;
+  border: 2px solid var(--ink);
+  overflow: hidden;
+}
+.boxes-meter span { transition: width .23s ease-out; }
+.boxes-rules svg { color: #5847a7; width: 23px; height: 23px; }
+:is(.boxes-setup, .memory-setup) { gap: 16px; }
+@media (max-height: 758px), (max-width: 380px) {
+  :is(.boxes-setup, .memory-setup) { gap: 12px; margin-block: 17px; }
+  :is(.boxes-setup, .memory-setup) .segments button { min-height: 39px; font-size: .93rem; }
+  :is(.boxes-setup, .memory-setup) .lineup { padding-block: 8px; }
+  :is(.boxes-setup, .memory-setup) legend { margin-bottom: 5px; }
+}
+@media (max-height: 742px) {
+  .box-players { gap: 9px; }
+  .box-player { padding-block: 6px; }
+  .box-avatar { width: 34px; height: 34px; }
+  .box-progress { gap: 4px; font-size: .845rem; }
+  .boxes-meter { height: 12px; }
+}
+@media (max-width: 790px), (max-height: 604px) {
+  .box-players { grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+  .box-player {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    justify-items: center;
+    text-align: center;
+    padding: 6px 1px 7px;
+    gap: 3px 7px;
+    border-radius: 14px;
+  }
+  .box-player .away { position: absolute; left: -4px; top: -5px; background: var(--light); border-radius: 8px; }
+  .box-player .won {
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    font-size: .69rem;
+    gap: 2px;
+    padding: 1px 4px;
+    border: 1.5px solid;
+    background: #ffefbd;
+    border-radius: 30px;
+  }
+  .box-player .won svg { width: 11px; height: 11px; }
+  .box-player strong { font-size: .867rem; grid-row: 2; grid-column: 1/-1; white-space: nowrap; }
+  .box-avatar { width: 30px; height: 30px; }
+  .box-points { font-size: 1.35rem; margin: 0; }
+  .box-player .won ~ .box-points { margin: 0; }
+  .box-progress { gap: 4px; font-size: .845rem; }
+  .boxes-meter { height: 12px; }
+}
+@media (max-width: 790px) and (max-height: 806px), (max-width: 365px), (max-height: 604px) {
+  .box-players { gap: 6px; }
+  .box-player { padding-block: 4px; gap: 1px 5px; }
+  .box-avatar { width: 27px; height: 27px; }
+  .box-player strong { font-size: .793rem; }
+  .box-points { font-size: 1.19rem; }
+}
+@media (max-height: 660px) and (max-width: 560px), (max-height: 449px) {
+  .box-player { padding-block: 3px; gap: 0 5px; }
+  .box-avatar { width: 23px; height: 23px; }
+  .box-player strong { font-size: .737rem; }
+  .box-progress { font-size: .781rem; gap: 2px; }
+  .boxes-meter { height: 10px; }
+}
+@container (max-width: 294px) {
+  .box-players { gap: 5px; }
+  .box-player { padding-inline: 0; column-gap: 3px; }
+  .box-player strong { font-size: .709rem; }
+}

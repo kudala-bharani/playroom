@@ -1,0 +1,57 @@
+.pr-ludo {
+  width: 100%;
+  aspect-ratio: 1;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pr-ludo > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+
+.pr-ludo > button[data-pawn] {
+  all: unset;
+  position: absolute;
+  box-sizing: border-box;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pr-ludo > button[data-pawn]:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border: 2px solid #201f2f;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #fffdf6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pr-ludo-halo {
+    animation: pr-ludo-pulse 1.15s ease-in-out infinite;
+  }
+
+  .pr-ludo-spark {
+    transform-origin: 35px 35px;
+    animation: pr-ludo-twinkle 2.8s ease-in-out infinite;
+  }
+
+  @keyframes pr-ludo-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.09); }
+  }
+
+  @keyframes pr-ludo-twinkle {
+    0%, 45%, 100% { transform: scale(1); }
+    65% { transform: scale(1.14) rotate(10deg); }
+    80% { transform: scale(.95) rotate(-6deg); }
+  }
+}

@@ -1,0 +1,115 @@
+.snake-frame {
+  width: 100%;
+  height: var(--board);
+  border-radius: clamp(13px, calc(var(--board) / 25), 26px);
+  border: 3px solid var(--ink);
+  box-shadow: 0 6px var(--ink);
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  background: #d7f1b7;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.snake-frame.ready { cursor: pointer; }
+.snake-frame > svg { width: 100%; height: 100%; }
+.snake-apple { animation: apple-pop .32s var(--ease); transform-origin: 0 0; }
+.snake-tongue { animation: tongue-flick 1.6s ease-out infinite; transform-origin: 15px 0; }
+@keyframes tongue-flick {
+  0%, 9%, 20%, 30%, 100% { transform: scaleX(.15); }
+  15%, 25% { transform: scaleX(1); }
+}
+@keyframes apple-pop {
+  0% { transform: scale(.25) rotate(-18deg); }
+  67% { transform: scale(1.18) rotate(9deg); }
+}
+.snake-overlay {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 20%;
+  padding: .57em 1em;
+  font: 580 clamp(.87rem, calc(var(--board)/29), 1.3rem)/1.2 var(--display);
+  background: #fffdf6;
+  border-radius: 99px;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px var(--ink);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.snake-overlay.watching { top: 4%; bottom: auto; opacity: .9; font-size: .845rem; }
+.steer-pad {
+  --key: clamp(54px, 8svh, 67px);
+  display: grid;
+  grid-template-columns: repeat(3, var(--key));
+  grid-template-rows: repeat(2, var(--key));
+  justify-content: center;
+  gap: 9px;
+  -webkit-touch-callout: none;
+}
+.steer {
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  touch-action: none;
+  transition: background .14s, transform .14s;
+}
+.steer svg { width: 50%; height: 50%; pointer-events: none; stroke-width: 2.8; }
+.steer-0 { grid-column: 2; background: #acedd1; }
+.steer-1 { grid-column: 3; grid-row: 2; }
+.steer-2 { grid-column: 2; grid-row: 2; }
+.steer-3 { grid-column: 1; grid-row: 2; }
+.steer:active:not(:disabled) { background: var(--gold); }
+.snake-match .snake-toggle { min-width: 130px; }
+@media (max-width: 790px), (max-height: 604px) {
+  .steer-pad { --key: clamp(45px, 5.9svh, 58px); gap: 7px; }
+  .steer { border-radius: 14px; }
+  .snake-frame { box-shadow: 0 5px var(--ink); }
+  .snake-match .snake-toggle { min-width: 110px; }
+}
+@media (max-width: 790px) and (min-height: 605px) {
+  .snake-match { --board: min(100vw - 30px, max(244px, 100svh - 461px), 628px); }
+}
+@media (max-width: 674px) and (max-height: 660px), (min-width: 561px) and (max-height: 449px) {
+  .steer-pad { --key: 40px; gap: 6px; }
+  .steer { border-radius: 12px; }
+  .snake-match .snake-toggle { min-width: 102px; }
+}
+@media (min-width: 561px) and (max-height: 369px) {
+  .steer-pad { --key: 36px; gap: 5px; }
+}
+/* On phones, combine the score label and number to keep full-size
+   controls comfortably above the home indicator. */
+@media (max-width: 790px) and (min-height: 605px) and (max-height: 899px), (max-width: 560px) and (max-height: 604px) {
+  .snake-match { --gap: 10px; gap: 11px; padding-top: 10px; }
+  .snake-match .strategy-rail { --score-height: 44px; margin-top: 4px; }
+  .snake-match .arcade-stats > div { flex-direction: row; align-items: center; justify-content: center; gap: 9px; }
+  .snake-match .duel-player { min-height: 48px; }
+  .snake-match .strategy-notice p { margin-top: 2px; }
+}
+@media (max-width: 790px) and (min-height: 605px) and (max-height: 806px) {
+  .snake-match { --board: min(100vw - 28px, max(220px, 100svh - 415px)); }
+}
+@media (max-width: 674px) and (min-height: 900px) {
+  .snake-match { --board: min(100vw - 30px, 100svh - 517px, 628px); }
+}
+@media (max-width: 674px) and (min-height: 605px) and (max-height: 660px), (max-width: 560px) and (max-height: 604px) {
+  .snake-match { --board: min(100vw - 22px, max(218px, 100svh - 364px)); gap: 9px; --gap: 8px; }
+  .snake-match .strategy-notice p { display: none; }
+  .snake-match .strategy-notice:has(svg.lucide-wifi-off) p { display: flex; }
+  .snake-match .duel-player { min-height: 44px; }
+}
+.snake-bite {
+  font-family: var(--display);
+  pointer-events: none;
+  opacity: 0;
+  animation: snake-bite .52s ease-out;
+}
+@keyframes snake-bite {
+  from { transform: translateY(10px) scale(.28); opacity: 0; }
+  34% { transform: translateY(-4px) scale(1.13); opacity: 1; }
+  73% { opacity: 1; }
+  to { transform: translateY(-18px); opacity: 0; }
+}

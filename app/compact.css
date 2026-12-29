@@ -1,0 +1,107 @@
+/* Keep the full board and controls together even on short phones. */
+@media (max-width:560px) and (max-height:725px) {
+  .match { --size: min(100vw - 32px, max(236px,100svh - 332px)); }
+}
+@media (max-width:560px) and (max-height:635px) {
+  .in-game .topbar { padding-top: 12px; }
+  .match { padding-top: 16px; --size: min(100vw - 32px, max(236px,100svh - 320px)); }
+  .match-title { margin-bottom: 13px; }
+  .match-title h1 { font-size: 1.5rem; }
+  .match-title p { font-size: .88rem; }
+  .turn { font-size: 1.4rem; min-height: 32px; }
+  .turn.result { font-size: 1.6rem; }
+}
+@media (min-width:561px) and (max-height:604px) {
+  .topbar { padding: 16px max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left)); }
+  .brand { font-size: 1.6rem; gap: 7px; }
+  .brand img { width: 40px; }
+  .sound { width: 40px; height: 40px; }
+  .nav-button { min-height: 40px; padding: 0 14px; font-size: .956rem; gap: 6px; }
+  nav { gap: 11px; }
+  .sound svg, .nav-button svg { width: 19px; height: 19px; }
+  .app-shell:has(.match) {
+    position: relative;
+    --board-zone: min(46vw, 106svh);
+    --controls-width: min(46vw,436px);
+    display: grid;
+    grid-template-columns: var(--board-zone) var(--controls-width);
+    grid-template-rows: auto 1fr;
+    column-gap: min(4vw,50px);
+    padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));
+    justify-content: center;
+  }
+  .app-shell:has(.match) .topbar {
+    grid-column: 2;
+    padding: 14px 0 0;
+    width: 100%;
+  }
+  .match-body {
+    position: absolute;
+    left: calc(50% - (var(--controls-width) + min(4vw, 50px)) / 2);
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(var(--board-zone), 100svh - 30px);
+  }
+  .match-four .match-body { width: min(var(--board-zone), (100svh - 30px) * 8 / 7); }
+  .match {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    grid-column: 2;
+    grid-row: 2;
+    padding: 12px 0;
+  }
+  .match-title { position: static; margin: 0 0 19px; }
+  .match-title h1 { font-size: 1.85rem; }
+  .match-title p { font-size: .95rem; margin: 4px 0 0; }
+  .scores { margin: 0; grid-template-columns: 1fr 73px 1fr; }
+  .player { padding: 6px 9px; min-height: 49px; gap: 5px; font-size: .9rem; border-radius: 13px; }
+  .player .symbol { width: 23px; height: 23px; }
+  .player strong { font-size: 1.25rem; }
+  .tally b { font-size: .88rem; }
+  .tally span { font-size: .83rem; }
+  .turn { margin: 14px 0 0; font-size: 1.5rem; min-height: 34px; }
+  .turn.result { font-size: 1.72rem; }
+  .match-actions { gap: 9px; min-height: 46px; margin-top: 12px; }
+  .match-actions .pill { min-height: 44px; font-size: 1rem; }
+  .tool { padding: 5px 12px; min-height: 40px; font-size: .907rem; gap: 5px; }
+  .tool svg { width: 16px; height: 16px; }
+  .other-status:not(:empty) { font-size: .9rem; padding: 0; }
+  .app-shell:has(.waiting) .topbar { padding: 12px 20px 0; }
+  .waiting { padding: 18px 10px; }
+  .waiting .panel { padding: 18px; }
+  .waiting .waiting-icon { display: none; }
+  .waiting h1 { font-size: 1.6rem; }
+  .waiting p { margin-top: 4px; }
+  .waiting .room-code { font-size: 1.5rem; padding-block: 8px; margin-block: 12px; }
+  .waiting .wide { min-height: 42px; }
+  .wait-label { margin: 14px 0; }
+}
+@media (min-width:561px) and (max-width:785px) and (max-height:604px) {
+  .app-shell:has(.match) .brand { font-size: 0; gap: 0; }
+  .player { display: grid; grid-template-columns: auto auto; justify-content: center; row-gap: 0; padding-block: 4px; }
+  .player > span:nth-child(2) { grid-row: 2; grid-column: 1/-1; font-size: .86rem; }
+  .player strong { margin: 0; }
+  .tool svg { display: none; }
+  .tool { font-size: .85rem; padding: 5px 9px; }
+  .match-actions { gap: 6px; }
+  .scores { grid-template-columns: 1fr 66px 1fr; }
+  .match-title { margin-bottom: 14px; }
+  .match-title h1 { font-size: 1.6rem; }
+  .match-title p { font-size: .88rem; margin-top: 2px; }
+  .turn { margin-top: 8px; }
+  .match-actions { margin-top: 7px; }
+}
+@media (min-width:561px) and (max-height:430px) {
+  .app-shell:not(.in-game) .topbar { padding-top: 9px; }
+}
+@media (min-width:735px) and (max-height:430px) {
+  .app-shell:not(.in-game) .topbar { padding-inline: 20px; }
+}
+@media (min-width:561px) and (max-width:665px) and (max-height:604px) {
+  .tool { padding: 6px; }
+}

@@ -1,0 +1,58 @@
+# Testing Playroom
+
+[Back to the README](../README.md)
+
+Use Node.js 24. From a clean checkout, install the locked dependencies and run the fast checks first.
+
+```sh
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm start
+```
+
+The tests use Node’s built-in runner and SQLite. They cover rule validation, bots, puzzle generation, saved games, room expiry, simultaneous moves, and hidden information. The build preview runs the real room handler against an empty database. Leave the preview running and use another terminal for the following checks.
+
+## Room check
+
+```sh
+npm run test:rooms
+```
+
+This creates and closes two rooms. It plays a winning Tic-Tac-Toe line, starts a rematch, and uses four different seats to set and solve a secret Hangman word. It needs neither a browser nor database access.
+
+The default address is `http://127.0.0.1:5173/`. To check a deployment you control, set `PLAYROOM_URL` to its origin, for example `PLAYROOM_URL=https://your-project.vercel.app npm run test:rooms`. Use a local server for the larger suites to avoid consuming hosting quotas.
+
+## Browser checks
+
+Install Google Chrome. The Playwright scripts run headless with gameplay muted. Start with the library and the game you changed.
+
+| Command | Coverage |
+| --- | --- |
+| `npm run test:library` | Filters, keyboard use, layout, navigation, and recovery after a failed game download |
+| `npm run test:browser` | Tic-Tac-Toe and Four in a Row |
+| `npm run test:tabs` | Lost responses and two tabs in one browser profile |
+| `npm run test:ludo` | Pawn choices, human and bot lineups, invitations, retries, and scoring |
+| `npm run test:strategy` | Chess and Dots & Boxes |
+| `npm run test:pocket` | Mancala and Memory Match |
+| `npm run test:arcade` | Snake and Sudoku |
+| `npm run test:words` | Word Vault and Word Trails |
+| `npm run test:hangman` | Word entry, handoff, 2–4 players, hidden answers, and rematches |
+| `npm run test:quiz` | Solo Hangman, Angle Quest, and Brain Blitz |
+| `npm run test:ladders` | Snakes & Ladders |
+| `npm run test:lines` | Wild Lines |
+| `npm run test:discs` | Checkers and Reversi |
+| `npm run test:rally` | Road Rally and Merge 2048 |
+
+Some checks expect the split files from `npm run build`. Use `npm start` for those checks. Set `SCREENSHOTS=test-results` to save captures locally. Review captures before sharing them because they can contain room invitations.
+
+For mobile WebKit coverage and longer Ludo runs, use the following commands in a POSIX shell. The full matches play through real rolls and can take several minutes.
+
+```sh
+npx playwright-core install webkit
+WEBKIT=1 npm run test:library
+WEBKIT=1 npm run test:ludo -- layout full four
+```
+
+The `full` case seats two people and two bots. The `four` case uses four people. Both compare the final boards and vote for a rematch.
