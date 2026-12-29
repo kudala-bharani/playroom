@@ -1,3 +1,4 @@
+import { roomName } from "../lib/online";
 import { useRecord } from "./useRecord";
 import { useEffect, useState, type KeyboardEvent } from "react";
 import { Award, CircleHelp, Copy, MousePointerClick, RotateCcw, Trophy } from "lucide-react";
@@ -96,8 +97,8 @@ export function MemoryMatch(props: Props) {
   const practice = count === 1;
   const seat = room?.seat ?? (solo ? 1 : 0);
   const botSeats = room?.botSeats ?? botPositions(count, bots);
-  const names = scores.map((_,i) => seatName(i+1, seat, botSeats));
-  const mine = !botSeats.includes(turn) && (!seat || turn === seat);
+  const names = scores.map((_,i) =>room && !botSeats.includes(i+1) ? roomName(room,i+1,true,"Player "+(i+1)) : seatName(i+1, seat, botSeats));
+  const mine = !botSeats.includes(turn) && (!seat && !room || turn === seat);
   const closed = room?.status === "closed" || expired;
   const finished = !!winner || draw;
   const missed = open.length === 2;

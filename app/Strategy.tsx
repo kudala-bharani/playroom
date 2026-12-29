@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { UserRound, Bot, Check, Globe2, LayoutGrid, RotateCcw, Trophy, UsersRound, WifiOff } from "lucide-react";
 import { cue } from "../lib/sounds";
-import type { Room } from "../lib/online";
+import type { Session as Room } from "../lib/online";
 import type { Difficulty } from "../lib/bot.js";
 import { games, type ArcadeGame, type PackGame } from "../lib/local";
 
@@ -38,10 +38,19 @@ export function TurnNotice({ title, detail, win, offline }: {
   </div>;
 }
 
+export function ScoresButton({room,open}:{room:Room;open:()=>void}) {
+  const host=room.night?.me===room.night?.host;
+  return <button className="pill dark replay night-next" onClick={open}
+    aria-label={host?"Scores & next game":"Game night scores"}>
+    <Trophy size={19}/>{host?"Next game":"Standings"}
+  </button>;
+}
+
 export function ResultAction({ room, closed, actions }: {
   room:Room|null; closed:boolean; actions:Pick<MatchActions, "home"|"again"|"pending"|"reconnecting">;
 }) {
   if (closed) return <button className="pill dark replay" onClick={actions.home}><LayoutGrid size={20}/>All games</button>;
+  if (room && (!room.seat || room.seriesOver || room.needsLineup)) return <ScoresButton room={room} open={actions.again}/>;
   const ready = room?.rematch[room.seat-1];
   return <button className="pill dark replay" onClick={actions.again} disabled={actions.reconnecting || actions.pending || ready}>
     {ready ? <><Check size={21}/>Ready</> : <><RotateCcw size={20}/>Play again</>}

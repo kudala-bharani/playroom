@@ -78,7 +78,7 @@ async function library() {
     await btn(p,"Close").tap();
   }
   await p.close();
-  console.log("All twenty games offer solo, shared-device and online play in five responsive layouts.");
+  console.log("All 24 games offer solo, shared-device and online play in five responsive layouts.");
 }
 
 async function layout() {
@@ -106,7 +106,7 @@ async function layout() {
 async function snakeSolo() {
   const p = await open(false,true);
   await home(p);
-  await shot(p,"twenty-games");
+  await shot(p,"library");
   await begin(p,"Snake","solo","chill");
   await shot(p,"snake-ready");
   await p.keyboard.press("ArrowLeft");

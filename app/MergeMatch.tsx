@@ -106,6 +106,8 @@ function Power({ run }: { run: MergeRun }) {
   </div>;
 }
 
+export { Board as MergeBoard };
+
 export function MergeMatch(props: RaceControls & { room:MergeRoom | null; target:MergeTarget }) {
   const { room,target } = props;
   const session = useRaceSession({ game:"merge",target },props);
@@ -161,6 +163,8 @@ export function MergeMatch(props: RaceControls & { room:MergeRoom | null; target
   const title = session.title && (!session.handoff || pass) ? session.title :
     done ? won ? "Target reached!" : "Out of moves" : !solo ? "Player "+seat+"’s run" :
     run.charge === MERGE_CHARGE - 1 ? "Almost charged!" : run.chain>1 ? "Great combo!" : "Match the tiles";
+  const hint = window.matchMedia("(pointer: coarse)").matches ?
+    "Swipe matching tiles together." : "Swipe or use the arrow keys to merge.";
   const detail = session.spectating ?
     "Friend’s run · "+remaining+(remaining===1 ? " move left." : " moves left.") :
     session.detail && (!session.handoff || pass) ? session.detail :
@@ -168,7 +172,7 @@ export function MergeMatch(props: RaceControls & { room:MergeRoom | null; target
     "Highest tile " + Math.max(...run.tiles) + " in " + run.ticks + " moves." :
     blocked !== null ? "Can’t slide "+directions[blocked]+". Try another way." :
     !solo ? remaining + (remaining===1 ? " move" : " moves") + " left to reach " + target + "." :
-    !run.ticks ? "Swipe or use the arrow keys to merge." :
+    !run.ticks ? hint :
     run.charge === MERGE_CHARGE - 1 ? "One more charge doubles every tile." :
     run.charge || run.chain ? "Keep merging to charge up." : "Slide matching tiles together.";
   return <main className="strategy arcade merge-match">

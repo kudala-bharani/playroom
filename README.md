@@ -1,31 +1,38 @@
 # Playroom
 
-**20 browser games for 1–4 players.** Play a quick round on your own, pass the screen to a friend, or share a room link. No ads, accounts, or downloads.
+**24 free browser games for 1–8 players.** Play solo, pass the screen, or invite friends online. Keep one room link for the whole game night. No ads, accounts, or downloads.
 
 **[Play now](https://kudala-bharani.github.io/playroom/)** · [Game guide](docs/games.md) · [Run locally](#run-locally) · [Testing](docs/testing.md) · [Host your own](docs/hosting.md)
 
-[![Playroom game picker showing illustrated game cards and the Join room button](public/playroom.png)](https://kudala-bharani.github.io/playroom/)
+[![Playroom game picker with illustrated cards, Game night, and Join room](public/playroom.png)](https://kudala-bharani.github.io/playroom/)
 
 ## Pick a game
 
-Every game supports solo, same-device, and online play. In Road Rally two friends race the same course. In Sudoku they take turns on a shared grid, scoring extra points for finishing a row, column, or box. In multiplayer Hangman one player secretly picks the word and the others guess it.
+Every game has solo, same-device, and online modes. Draw a secret word in Sketch Relay, race the same course in Road Rally, or take turns solving one Sudoku board.
 
 | Category | Games |
 | --- | --- |
+| [Party](https://kudala-bharani.github.io/playroom/?category=party) | Sketch Relay, Trivia Pop, Odd Signal, In Sync |
 | [Board](https://kudala-bharani.github.io/playroom/?category=board) | Tic-Tac-Toe, Four in a Row, Ludo, Chess, Dots & Boxes, Mancala, Snakes & Ladders, Wild Lines, Checkers, Reversi |
 | [Words](https://kudala-bharani.github.io/playroom/?category=words) | Word Vault, Word Trails, Hangman |
 | [Puzzles](https://kudala-bharani.github.io/playroom/?category=puzzles) | Memory Match, Sudoku, Merge 2048, Angle Quest, Brain Blitz |
 | [Arcade](https://kudala-bharani.github.io/playroom/?category=arcade) | Snake, Road Rally |
 
-**Bringing three or four people?** Choose Ludo, Dots & Boxes, Memory Match, Snakes & Ladders, or Hangman. The first four can also fill spare seats with bots. The other 15 games seat two people in multiplayer.
+**All four party games seat up to eight online.** They also support four people on one device, as do Ludo, Dots & Boxes, Memory Match, Snakes & Ladders, and Hangman. All except Sketch Relay and Hangman can fill spare seats with bots.
 
-## Invite a friend
+## Invite friends
 
-1. Pick a game, choose **Play online**, and create a room.
-2. Send the link or share the six-character code. Friends can paste either into **Join room**.
-3. Keep the tab open. Refreshing it restores your seat. After a round, everyone can vote to **Play again**.
+For a quick match, pick a game and choose **Play online**. To choose games together, start with **Game night**.
 
-Share an invite only with your group. Anyone with the code can take an open seat. Rooms expire after two hours of inactivity. [See the rules and controls for each game.](docs/games.md)
+1. Choose **Create room**. Share the link, read out the six-character code, or let friends scan the QR code. Friends can paste either into **Join room**.
+2. Up to eight people can join, including spectators. Guests can suggest games in the lobby. The host picks the game, players, and rules, including optional timers and round limits.
+3. Open **Room** to see the standings, sit out the next game, or ask to play. The host can choose **Change game** without sending another invite. Wins carry over.
+
+Keep the invite within your group. Refreshing the same tab restores your place. If you use the browser’s Back button, choose **Rejoin room** in the library. Rooms expire after two hours of inactivity. [See the game guide for timers, series, and controls.](docs/games.md)
+
+## Play on a phone
+
+Use your browser’s **Add to Home Screen** or **Install** option, if offered. Open Playroom from the new icon once while online and let the games download. Solo and shared-device play can then work offline while the browser keeps the saved files. Multiplayer rooms need a connection.
 
 ## Run locally
 
@@ -38,7 +45,7 @@ npm ci
 npm run dev
 ```
 
-Open the address printed by Vite, usually [localhost:5173](http://localhost:5173). To try a room, create one and open its invitation in a second browser window or a separate browser profile. The local SQLite database lives in memory and resets when you stop the server.
+Open the address printed by Vite, usually [localhost:5173](http://localhost:5173). To try a room, create one and open its invitation in another browser profile. Use a third profile to try **Watch instead**. The local SQLite database lives in memory and resets when you stop the server.
 
 ## Work on Playroom
 
@@ -59,12 +66,12 @@ Stop the development server before starting the local build preview. With the pr
 | [`server/`](server/) and [`db/`](db/) | Storage adapters and the shared schema |
 | [`test/`](test/) and [`scripts/`](scripts/) | Rule tests, concurrent room tests, and Playwright browser checks |
 
-Online play needs a server and shared storage. The [public site](https://kudala-bharani.github.io/playroom/) serves static files from GitHub Pages. A Neon Function runs the room API next to PostgreSQL. The [hosting guide](docs/hosting.md) explains how to deploy a copy, what the free limits cover, and which data is stored.
+Online play needs a server and shared storage. The [public site](https://kudala-bharani.github.io/playroom/) serves static files from GitHub Pages. A Neon Function runs the room API next to PostgreSQL. The [hosting guide](docs/hosting.md) explains how to deploy a copy, where to check free limits, and which data is stored.
 
 ## Contributing
 
-For a bug report, include the game, play mode, browser, steps to reproduce, and what you expected. Leave out room links, private words, and access tokens. For a rules change, add a regression test and try the affected game in each mode.
+For a bug report, include the game, play mode, browser, steps to reproduce, and what you expected. Leave out room links, player names, private words, drawings, and access tokens. For a rules change, add a regression test and try the affected game in each mode.
 
 ## License and credits
 
-Playroom’s original code is available under the [MIT License](LICENSE). The bundled [Fredoka](public/fonts/fredoka-LICENSE.txt) and [Nunito](public/fonts/nunito-LICENSE.txt) fonts use the SIL Open Font License. The English dictionary uses a subset of [word-list](https://github.com/sindresorhus/word-list) under its [included license](public/word-list-license.txt). A production build emits dependency notices in `THIRD_PARTY_LICENSES.md`.
+Playroom’s original code is available under the [MIT License](LICENSE). The bundled [Fredoka](public/fonts/fredoka-LICENSE.txt) and [Nunito](public/fonts/nunito-LICENSE.txt) fonts use the SIL Open Font License. The English dictionary uses a subset of [word-list](https://github.com/sindresorhus/word-list) under its [included license](public/word-list-license.txt). Invites use [qrcode.react](https://github.com/zpao/qrcode.react) with [Project Nayuki’s QR code generator](public/qr-code-license.txt). A production build emits dependency notices in `THIRD_PARTY_LICENSES.md`.

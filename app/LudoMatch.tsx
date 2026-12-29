@@ -1,3 +1,5 @@
+import { ScoresButton } from "./Strategy";
+import { roomName } from "../lib/online";
 import { useEffect, useRef, useState } from "react";
 import {
   Bot, Check, CircleHelp, Globe2, House, LayoutGrid, LoaderCircle, MousePointerClick,
@@ -92,7 +94,7 @@ export function LudoMatch({ local, room, pending, reconnecting, expired, error, 
   const you = room?.seat ?? (solo ? 1 : 0);
   const colors = colorsFor(count);
   const botSeats = room?.botSeats ?? botPositions(count, bots);
-  const names = colors.map((_, i) => seatName(i + 1, you, botSeats));
+  const names = colors.map((_, i) =>room && !botSeats.includes(i+1) ? roomName(room,i+1,true,"Player "+(i+1)) : seatName(i+1, you, botSeats));
   const turn = ready ? position.turn : last?.seat ?? position.turn;
   const bot = botSeats.includes(turn);
   const mine = !bot && (!room || turn === you);
@@ -161,7 +163,7 @@ export function LudoMatch({ local, room, pending, reconnecting, expired, error, 
           <p>{detail}</p>
         </div>
         {closed ? <button className="pill dark wide" onClick={home}><LayoutGrid size={20}/>All games</button> :
-          winner ? <button className="pill dark wide" onClick={again} disabled={reconnecting || pending || yourVote}>
+          winner ? room && (!room.seat || room.seriesOver || room.needsLineup) ? <ScoresButton room={room} open={again}/> : <button className="pill dark wide" onClick={again} disabled={reconnecting || pending || yourVote}>
             {yourVote ? <><Check size={22}/>Ready</> : <><RotateCcw size={20}/>Play again</>}
           </button> :
           <button className="ludo-roll" ref={dice} disabled={!canAct || !!die} onClick={() => act("roll")}>

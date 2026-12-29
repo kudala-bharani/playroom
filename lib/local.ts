@@ -1,4 +1,6 @@
 import { createGame, playMove, type Game, type Player, type Position } from "./rules.js";
+import type { PartyId } from "./partyTypes";
+import { partyGames } from "./gameOptions.js";
 import type { Difficulty } from "./bot.js";
 
 export const games = {
@@ -22,8 +24,15 @@ export const games = {
   rally: { title: "Road Rally", time: "1–2 min" },
   checkers: { title: "Checkers", time: "5–15 min" },
   reversi: { title: "Reversi", time: "5–10 min" },
+  sketch: { title: "Sketch Relay", time: "2–6 min" },
+  trivia: { title: "Trivia Pop", time: "2–5 min" },
+  signal: { title: "Odd Signal", time: "3–8 min" },
+  sync: { title: "In Sync", time: "2–5 min" },
 };
 export type GameId = keyof typeof games;
+export function isParty(game: string | null): game is PartyId {
+  return !!game && partyGames.includes(game);
+}
 export type LocalMode = "solo" | "local";
 export type TableMode = LocalMode | "online";
 export type WordGame = "vault" | "trails";

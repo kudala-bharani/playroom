@@ -1,8 +1,10 @@
-import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { roomName } from "../lib/online";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Pencil, Trophy } from "lucide-react";
 import { BALLOONS } from "../lib/hangman.js";
 import { MAX_CLUE, MAX_WORD, secretWinners, wordProblem, type SecretView } from "../lib/secretWord.js";
 import type { HangmanRoom, TurnMove } from "../lib/online";
+import { useKeyboardViewport } from "./useKeyboardViewport";
 import { GuessBoard } from "./HangmanMatch";
 import { HangmanSky } from "./HangmanSky";
 import { Confetti } from "./Match";
@@ -90,12 +92,14 @@ export function SecretHangman({ view, room, round, scores, tools, closed, done, 
   const { phase, count, starter, turn, moves, misses, winner, letters } = view;
   const setting = phase === "setting";
   const choosing = setting && (!room || room.seat === starter);
+  const board = useRef<HTMLElement>(null);
+  useKeyboardViewport(board, choosing && !closed);
   const passing = !room && phase === "guessing" && !moves.length && !ready;
   const solved = done && winner !== starter;
   const winners = secretWinners(view);
   const won = done && !closed && (!room || winners.includes(room.seat));
   const left = BALLOONS - misses;
-  const name = (seat: number) => room?.seat === seat ? "You" : room && count === 2 ? "Friend" : "Player " + seat;
+  const name = (seat: number) => room ? roomName(room,seat,true,count===2?"Friend":"Player "+seat) : "Player "+seat;
   const title = closed ? "Room closed" :
     done ? solved && count > 2 ? "Guessers win!" : room?.seat === winner ? "You win!" : name(winner) + " wins!" :
     choosing ? "Choose a word" : setting ? "Waiting for a word" :
@@ -107,7 +111,7 @@ export function SecretHangman({ view, room, round, scores, tools, closed, done, 
     left + (left === 1 ? " balloon left" : " balloons left");
   useMoveSound(moves.length, won, letters.includes(moves.at(-1) ?? "!"));
 
-  return <main className="strategy arcade word-match brain-match hangman-match secret-match">
+  return <main ref={board} className="strategy arcade word-match brain-match hangman-match secret-match">
     <StrategyTitle game="hangman" code={room?.code} round={round} solo={false}/>
     <div className="strategy-stage">
       <HangmanSky misses={misses} solved={solved}/>

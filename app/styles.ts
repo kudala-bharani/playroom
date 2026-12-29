@@ -23,3 +23,5 @@ import "./quiz.css";
 import "./angle.css";
 import "./hangman.css";
 import "./discs.css";
+import "./night.css";
+import "./mobile.css";

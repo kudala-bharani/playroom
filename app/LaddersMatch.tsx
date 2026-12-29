@@ -1,3 +1,4 @@
+import { roomName } from "../lib/online";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Trophy, WifiOff } from "lucide-react";
 import type { LaddersPosition } from "../lib/ladders.js";
@@ -73,7 +74,7 @@ export function LaddersMatch(props:Props) {
   const finished = !!view.winner && !moving;
   const enabled = active && !moving;
   const you = room?.seat ?? (solo ? 1 : 0);
-  const names = squares.map((_,i)=>seatName(i+1,you,botSeats));
+  const names = squares.map((_,i)=>room && !botSeats.includes(i+1) ? roomName(room,i+1,true,"Player "+(i+1)) : seatName(i+1,you,botSeats));
   const dice = useRef<HTMLButtonElement>(null);
   const caption = moving ? turn===you ? "Your roll" : names[turn-1]+"’s roll" : title;
   const detail = message || describe(view,names,moving,pending);

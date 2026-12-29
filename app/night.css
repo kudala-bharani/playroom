@@ -1,0 +1,322 @@
+/* The room controls use Playroom’s existing outlined, tactile buttons. */
+.topbar .night-start, .topbar .night-button { background:var(--gold); padding-inline:19px; gap:8px; }
+.topbar .night-start svg { fill:var(--light); }
+.night-button b { font-variant-numeric:tabular-nums; }
+.topbar .night-button[data-low=true] { background:#ff9788; }
+.night-art { width:154px; margin:-9px auto 12px; }
+.night-create label {
+  display:block; text-align:left; margin:20px 0; font-weight:870;
+}
+.night-create label small { float:right; color:var(--subtle); font-size:.86rem; }
+.night-input {
+  display:block; font-size:1rem; width:100%; min-width:0; padding:10px 13px; min-height:46px;
+  border:2px solid var(--ink); border-radius:13px; background:white;
+}
+.night-input:focus-visible { outline:3px solid #c3aaff; outline-offset:1px; }
+.night-create label input { margin-top:7px; }
+.night-create p.night-size, .night-hub p.night-size { margin-top:16px; font-size:.9rem; color:var(--subtle); }
+.night-lobby { margin:clamp(16px,3.6vh,50px) auto; padding:0 20px 32px; }
+.night-hub { margin:auto; text-align:center; }
+.night-hub.standalone { max-width:405px; }
+.night-hub.standalone.choosing { max-width:1020px; }
+.night-hub h1, .night-hub h2, .night-hub h3 {
+  margin:0; font:640 1.45rem/1.08 var(--display); letter-spacing:-.018em;
+}
+.night-hub h1 { font-size:clamp(2rem,4.3vw,3.5rem); }
+.night-hub h2 { font-size:2.05rem; }
+.night-hub .night-kicker {
+  color:var(--subtle); text-wrap:balance; margin:8px auto 23px;
+  line-height:1.38; font-size:1.04rem; font-weight:720;
+}
+.night-hub.standalone .night-kicker { font-size:clamp(.98rem,2vw,1.16rem); margin-bottom:27px; }
+.night-hub small { font-weight:750; color:var(--subtle); font-size:.85rem; }
+.night-hub .night-layout { display:grid; gap:25px; align-items:start; }
+.night-hub.choosing .night-layout { grid-template-columns:320px minmax(0,1fr); }
+.standalone .night-left, .standalone .night-picker, .standalone .night-lineup {
+  background:var(--light); border:var(--stroke); border-radius:24px;
+  padding:22px; box-shadow:0 5px 0 var(--ink);
+}
+.standalone.choosing .night-left { position:sticky; top:24px; }
+.night-invite {
+  display:flex; justify-content:space-between; align-items:stretch; flex-wrap:wrap;
+  border:2px solid var(--ink); border-radius:15px; overflow:hidden; background:#e4daff;
+  box-shadow:0 3px var(--ink);
+}
+.night-invite .night-input { margin:9px; }
+.night-code, .night-share, .night-links, .night-links button, .night-rename,
+.night-heading, .night-heading h3, .night-roster li, .night-roster strong, .night-roster small,
+.night-roster summary, .night-history, .night-exit, .night-back, .shuffle-night, .night-filter,
+.night-selection, .night-seats, .night-seats button, .night-pick small,
+.night-after, .night-after button, .night-after span { display:flex; align-items:center; gap:7px; }
+.night-code, .night-share {
+  justify-content:center; min-height:50px; font-weight:870;
+  flex:1 0 auto; padding:0 9px;
+}
+.night-code strong { font:620 1.36rem/1 var(--display); letter-spacing:.07em; user-select:text; }
+.night-share { font-size:.975rem; color:white; background:var(--ink); }
+.night-invite svg { width:18px; height:18px; }
+.night-heading, .night-history { justify-content:space-between; }
+.night-heading h3 svg { fill:var(--gold); width:21px; }
+.night-roster { text-align:left; margin-top:24px; }
+.night-roster ol { margin:11px 0 0; padding:0; }
+.night-roster li { padding:10px 0; gap:10px; border-top:1px solid #e3dfd9; min-width:0; }
+.night-roster strong { flex-wrap:wrap; gap:4px; font-size:1rem; line-height:1.18; font-weight:870; overflow-wrap:anywhere; }
+.night-roster strong svg { width:16px; height:16px; }
+.night-roster strong + small { margin-top:3px; }
+.night-roster li b { margin-left:auto; font:620 1.34rem/1 var(--display); text-align:center; }
+.night-roster li b small { font:760 .77rem/1.1 Nunito,sans-serif; margin-top:4px; }
+.night-avatar {
+  display:grid; place-items:center; flex:none; width:37px; height:37px; border:2px solid;
+  box-shadow:0 2px var(--ink); border-radius:13px; font:610 1.33rem/1 var(--display); background:#ffab99;
+}
+.night-avatar.ink-1 { background:#a7dafa; }
+.night-avatar.ink-2 { background:#ffe38b; }
+.night-avatar.ink-3 { background:#9ce8c1; }
+.night-avatar.ink-4 { background:#e0bdfe; }
+.night-avatar.ink-5 { background:#ffaeca; }
+.night-avatar.ink-6 { background:#ffc08a; }
+.night-avatar.ink-7 { background:#7fe7e2; }
+.night-roster details { margin:5px 0; background:#f4f0fc; border-radius:13px; padding:0 12px; }
+.night-roster summary { min-height:42px; cursor:pointer; padding-block:8px; font-weight:840; font-size:.92rem; }
+.night-roster summary::-webkit-details-marker { display:none; }
+.night-roster summary::after { content:"+"; margin-left:auto; font-size:1.15rem; }
+.night-roster details[open] summary::after { content:"−"; }
+.night-history { gap:12px; padding:6px 0 9px; font-size:.87rem; border-top:1px solid #ddd6eb; }
+.night-history b { text-align:right; overflow-wrap:anywhere; }
+.night-links { justify-content:space-between; margin:7px 0 10px; flex-wrap:wrap; }
+.night-links button, .night-exit, .night-back, .shuffle-night {
+  font-weight:840; font-size:.94rem; min-height:40px; gap:5px; color:#504762;
+}
+.night-links button svg, .shuffle-night svg { width:16px; }
+.night-exit { margin:10px auto -5px; }
+.night-rename { margin:9px 0 16px; }
+.night-rename .pill.dark { padding:0 16px; min-height:44px; font-size:1rem; }
+.night-members p[role=alert] { margin:10px 0 14px; }
+.night-back { margin-top:-5px; margin-bottom:9px; }
+.dialog:has(.night-hub.choosing) { width:min(925px,100vw - 30px); }
+.dialog:has(.night-hub.choosing) .night-layout { grid-template-columns:280px minmax(0,1fr); gap:28px; }
+.dialog:has(.night-hub) { scrollbar-width:thin; overscroll-behavior:contain; }
+.night-picker, .night-lineup { min-width:0; text-align:left; }
+.night-filter { margin:12px auto 18px; gap:4px; }
+.night-filter button { padding:8px 13px; font-size:.95rem; font-weight:820; border-radius:99px; }
+.night-filter [aria-pressed=true] { background:var(--ink); color:white; }
+.night-catalog {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr)); gap:16px 13px;
+}
+.night-pick {
+  text-align:left; border:2px solid var(--ink); border-radius:16px; overflow:hidden;
+  background:white; box-shadow:0 3px var(--ink); display:flex; flex-direction:column; align-items:stretch;
+  transition:transform .15s var(--ease), box-shadow .15s;
+}
+.night-pick .game-art { aspect-ratio:2; border-bottom:2px solid; }
+.night-pick .game-art svg { object-fit:cover; }
+.night-pick > span:last-child { padding:9px 10px; }
+.night-pick strong { font:610 1.14rem/1.05 var(--display); letter-spacing:-.012em; }
+.night-pick small { gap:4px; margin-top:4px; font-size:.81rem; }
+.night-pick small svg { width:14px; height:14px; }
+.night-selection { gap:15px; }
+.night-selection .game-art { width:95px; aspect-ratio:1.4; flex-shrink:0; border:2px solid; border-radius:14px; }
+.night-selection h3 { font-size:1.63rem; }
+.night-selection p { margin-top:3px; color:var(--subtle); line-height:1.26; font-size:.94rem; text-wrap:balance; }
+.night-lineup { scroll-margin-top:12px; }
+.night-lineup legend small { margin-left:6px; }
+.night-lineup .setup { margin:20px 0 25px; }
+.night-seats { flex-wrap:wrap; }
+.night-seats button {
+  background:white; font-weight:810; border:2px solid #dcd8de; border-radius:13px;
+  min-height:43px; padding:5px 11px; font-size:.975rem; word-break:break-word;
+}
+.night-seats [aria-pressed=true] { background:#b4efd1; border-color:var(--ink); box-shadow:0 2px var(--ink); }
+.rule-note { display:block; font-size:.88rem; color:var(--subtle); line-height:1.4; }
+fieldset .rule-note { margin-top:9px; }
+.night-hub .night-warn { font-size:.93rem; margin:13px 0; color:#883729; text-wrap:balance; }
+.night-after { justify-content:center; flex-wrap:wrap; margin:8px auto 22px; gap:8px 14px; padding:0 9px; font-size:.92rem; }
+.night-after button { font-weight:860; background:#ffe69a; border:2px solid; box-shadow:0 2px var(--ink); border-radius:99px; padding:8px 14px; }
+.night-after span { font-weight:820; }
+.app-shell:has(.night-after) { height:auto; }
+.app-shell:has(.match) .night-after { grid-column:2; }
+@media(hover:hover) {
+  .night-pick:hover { transform:translateY(-2px); box-shadow:0 5px var(--ink); }
+  .night-links button:hover, .night-exit:hover, .night-back:hover, .shuffle-night:hover { color:#6246c4; text-decoration:underline; }
+  .night-code:hover { background:#d5c6ff; }
+  .night-share:hover { background:#443b65; }
+}
+@media(max-width:1100px), (max-height:604px) {
+  .topbar .night-button { font-size:0; width:40px; min-height:40px; padding:0; gap:0; }
+  .topbar .night-button:has(b) { flex-direction:column; gap:1px; }
+  .topbar .night-button:has(b) span { display:none; }
+  .topbar .night-button:has(b) svg { display:block; width:15px; height:15px; }
+  .topbar .night-button b { font-size:.81rem; line-height:1; }
+}
+@media(max-width:790px) {
+  .night-lobby { padding-inline:14px; }
+  .standalone.choosing .night-left { position:static; }
+  .night-hub.choosing .night-layout, .dialog:has(.night-hub.choosing) .night-layout { grid-template-columns:1fr; gap:23px; }
+  .night-hub.standalone.choosing { max-width:560px; }
+  .dialog:has(.night-hub.choosing) { width:min(520px,100vw - 22px); }
+  .dialog:has(.night-hub.choosing) .night-left { display:none; }
+  .standalone .night-left, .standalone .night-picker, .standalone .night-lineup { padding:16px; }
+  .night-hub.standalone .night-kicker { margin-bottom:16px; }
+  .night-roster { margin-top:18px; }
+  .night-roster li { padding-block:7px; }
+  .night-roster ol { margin-top:8px; }
+  .night-links { margin:5px 0 -4px; }
+  .dialog .night-links { margin-bottom:10px; }
+  .night-catalog { grid-template-columns:repeat(auto-fit,minmax(min(100%,133px),1fr)); }
+}
+@media(max-width:580px) {
+  .topbar:has(.night-start) { padding-inline:13px; }
+  .topbar:has(.night-start) nav { gap:8px; }
+  .topbar .night-start { font-size:.92rem; min-height:42px; padding-inline:12px; gap:6px; }
+  .topbar .night-start svg { width:17px; }
+  .topbar:has(.night-start) .nav-button { font-size:.92rem; }
+  .night-lobby :is(.night-left,.night-picker,.night-lineup) { padding:15px; border-radius:20px; }
+  .night-pick strong { font-size:1.05rem; }
+  .night-pick small { font-size:.77rem; }
+  .night-catalog { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .night-picker h3 { font-size:1.3rem; }
+  .night-filter button { font-size:.9rem; padding-inline:11px; }
+  .night-kicker { font-size:.94rem; }
+  .night-selection .game-art { width:80px; }
+  .night-selection h3 { font-size:1.37rem; }
+}
+@media(max-width:500px) {
+  .topbar:has(.night-start) .brand { font-size:0; gap:0; }
+  .topbar:has(.night-start) .brand img { width:43px; }
+}
+@media(max-width:375px) {
+  .topbar:has(.night-start) nav { gap:6px; }
+  .topbar .night-start, .topbar:has(.night-start) .nav-button { font-size:.865rem; padding-inline:10px; }
+  .topbar:has(.night-start) .brand img { width:35px; }
+  .topbar:has(.night-start) .pill svg { display:none; }
+  .night-invite button { font-size:.875rem; padding-inline:6px; }
+  .night-invite .night-code strong { font-size:1.23rem; }
+  .night-input { font-size:1rem; }
+  .night-pick > span:last-child { padding:7px; }
+  .night-pick small { font-size:.74rem; }
+  .night-pick small svg { display:none; }
+  .night-filter button { padding-inline:8px; }
+  .night-hub .night-selection { gap:9px; }
+  .night-hub .night-selection .game-art { width:69px; }
+  .night-selection p { font-size:.87rem; }
+}
+
+/* On a phone keep the name of the site visible alongside the two ways to join. */
+@media(min-width:355px) and (max-width:500px) {
+  .topbar:has(.night-start) .brand { font-size:clamp(1.18rem,5.4vw,1.55rem); gap:4px; }
+  .topbar:has(.night-start) .brand img { width:clamp(29px,8.6vw,38px); }
+  .topbar:has(.night-start) .pill { padding-inline:10px; }
+  .topbar:has(.night-start) .pill svg { display:none; }
+}
+@media(min-width:355px) and (max-width:429px) {
+  .topbar:has(.night-start) .join-long { display:none; }
+  .topbar:has(.night-start) nav { gap:6px; }
+  .topbar:has(.night-start) .pill { font-size:clamp(.83rem,3.72vw,.94rem); }
+}
+@media(min-width:501px) and (max-width:610px) {
+  .topbar:has(.night-start) .brand { font-size:1.6rem; gap:5px; }
+  .topbar:has(.night-start) .brand img { width:39px; }
+  .topbar:has(.night-start) .pill { min-height:42px; padding-inline:12px; font-size:.94rem; gap:5px; }
+}
+.join-form input.join-name {
+  font-size:1rem; letter-spacing:0; padding:11px; margin-top:-12px; border-color:#dad5df; font-weight:800;
+}
+.join-form input.join-name::placeholder { color:#736d7d; font-weight:660; }
+.waiting-rules { margin:18px auto 0; padding:0 12px; background:#f2edf9; border-radius:13px; }
+.waiting-rules summary, .night-remove, .night-clear, .night-suggestions, .night-suggestions button {
+  display:flex; align-items:center; gap:6px;
+}
+.waiting-rules summary { min-height:44px; cursor:pointer; font-weight:850; font-size:.945rem; flex-wrap:wrap; }
+.waiting-rules summary::-webkit-details-marker { display:none; }
+.waiting-rules summary span { margin-left:auto; color:var(--subtle); font-size:.82rem; font-weight:740; }
+.waiting-rules summary::after { content:"+"; }
+.waiting-rules[open] summary::after { content:"−"; }
+.waiting-rules .setup { margin:10px 0 0; padding:0 0 16px; text-align:left; }
+.night-remove, .night-clear { font-size:.85rem; font-weight:830; color:#873828; min-height:38px; }
+.night-remove button { min-height:38px; }
+.night-remove button+button { color:var(--ink); }
+.night-suggestions { flex-wrap:wrap; margin-top:9px; }
+.night-suggestions button {
+  padding:6px 10px; min-height:37px; border:2px solid var(--ink); border-radius:99px;
+  background:#ffe8a3; font-weight:820; font-size:.875rem;
+}
+.night-suggestions button svg { fill:#fc8478; }
+.night-suggestions [data-mine=true] { background:#b4efd1; }
+.night-hint { display:block; margin-top:10px; }
+.night-pick[aria-pressed=true] { background:#c6f9de; outline:3px solid #55b88e; outline-offset:2px; }
+@media(max-width:370px) {
+  .night-roster li { gap:7px; }
+  .night-roster strong { font-size:.957rem; }
+  .night-roster li > div { min-width:0; }
+  .night-filter { justify-content:space-between; gap:0; }
+  .night-filter button { padding-inline:7px; }
+  .night-picker .shuffle-night { font-size:.855rem; }
+  .waiting-rules { padding:0 8px; }
+  .waiting-rules summary { font-size:.875rem; }
+  .waiting-rules summary span { font-size:.78rem; }
+}
+
+.night-jump { display:none; }
+.standalone.choosing .night-left:has(li:nth-child(6)) { position:static; }
+.night-picker { scroll-margin-top:12px; }
+.party-lineup .lineup { flex-wrap:wrap; }
+.party-lineup .lineup > span { min-width:22%; max-width:48%; overflow-wrap:anywhere; }
+.party-settings .segments:has(:nth-child(7)) { gap:5px; }
+@media (max-width:790px) {
+  .night-jump {
+    display:inline-flex; align-items:center; gap:6px; margin:0 auto 18px;
+    background:var(--gold); font-weight:850; padding:8px 15px; min-height:42px;
+    border:2px solid; border-radius:99px; box-shadow:0 2px var(--ink);
+  }
+}
+@media (max-width:379px) {
+  .party-settings .segments:has(:nth-child(7)) { gap:3px; }
+  .party-settings .segments:has(:nth-child(7)) button { padding-inline:1px; border-radius:10px; }
+  .party-settings .segments:has(:nth-child(4)) { gap:4px; }
+}
+
+.quick-invite { display:flex; width:100%; gap:10px; }
+.quick-invite .pill.wide { flex:1; padding-inline:10px; }
+.invite-scan, .invite-qr button { display:inline-flex; justify-content:center; align-items:center; gap:7px; }
+.quick-invite .invite-scan {
+  width:52px; min-height:48px; background:var(--gold); border:var(--stroke);
+  border-radius:18px; box-shadow:0 3px var(--ink);
+}
+.night-invite { flex-wrap:nowrap; }
+.night-invite button { min-width:0; padding-inline:7px; }
+.night-invite .night-share { font-size:.92rem; }
+.night-invite .night-code strong { font-size:1.22rem; }
+.night-invite .invite-scan { width:43px; padding-inline:10px; flex-shrink:0; background:var(--gold); }
+.night-invite .invite-scan svg { width:21px; height:21px; }
+.night-invite button:focus-visible { outline-offset:-4px; }
+.invite-qr:not([hidden]) {
+  display:flex; flex-direction:column; align-items:center; margin:16px auto 0;
+  background:white; border:2px solid var(--ink); border-radius:17px; padding:4px 6px 12px; gap:4px;
+}
+.invite-qr > svg { width:min(212px,100%); height:auto; }
+.invite-qr strong { font:620 1.16rem/1.1 var(--display); }
+.invite-qr button { min-height:41px; }
+.night-members { container-type:inline-size; }
+@container (max-width:262px) {
+  .night-invite .night-share svg { display:none; }
+  .night-invite .night-code { gap:3px; }
+  .night-invite .night-code strong { font-size:1.1rem; }
+  .night-invite .invite-scan { width:39px; }
+  .night-invite button { padding-inline:5px; }
+}
+@media(max-width:440px) {
+  .waiting:has(.invite) { padding-top:26px; }
+  .waiting:has(.waiting-rules[open], .invite-qr:not([hidden])) .waiting-icon { display:none; }
+  .waiting .room-code { margin-block:18px; }
+}
+@media(max-height:640px) {
+  .waiting:has(.invite) { padding-top:16px; }
+  .invite .waiting-icon { display:none; }
+  .waiting:has(.invite) .panel { padding-block:18px; }
+  .invite .room-code { padding-block:9px; margin-block:14px; }
+  .invite .wait-label { margin-block:14px; }
+}
+@media(hover:hover) {
+  .invite-scan:hover { background:#ffeaa4; }
+}
+.invite .join-game { margin-bottom: 16px; }

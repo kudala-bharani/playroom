@@ -35,9 +35,9 @@ export function SudokuMatch({ local, room, act, notesChanged, ...actions }: Prop
   const [hint, setHint] = useState<SudokuHint | null>(null);
   const [paused, setPaused] = useState(solo && !finished && initial.paused);
   const field = useRef<HTMLDivElement>(null);
-  const player = room?.seat ?? turn;
+  const player = room?.seat || turn;
   const noteMode = noting === player;
-  const mine = !room || turn === player;
+  const mine = !room || turn === room.seat;
   const disabled = paused || actions.obscured || finished || closed;
   const available = !disabled && !actions.pending && !actions.reconnecting && mine;
   const editable = available && board[selected] === 0;
@@ -111,7 +111,7 @@ export function SudokuMatch({ local, room, act, notesChanged, ...actions }: Prop
 
   const title = closed ? "Room closed" : finished ?
     solo ? "Puzzle solved!" : draw ? "It’s a tie!" : won && room ? "You win!" : playerName(winner, room) + " wins!" :
-    room ? mine ? "Your turn" : "Friend’s turn" : "Player " + turn + "’s turn";
+    room ? mine ? "Your turn" : playerName(turn,room)+"’s turn" : "Player " + turn + "’s turn";
   const prior = playerName(3 - turn, room);
   const detail = message || (finished ? solo ? "You filled every square in " + formatTime(seconds) + "." :
     "Final score  " + points[0] + " – " + points[1] :

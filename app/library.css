@@ -29,6 +29,13 @@
   text-wrap: balance;
 }
 
+.welcome .welcome-rejoin {
+  display: flex;
+  margin: 14px auto 0;
+  min-height: 44px;
+  font-size: 1rem;
+}
+
 .game-filter {
   display: inline-flex;
   align-items: center;
@@ -276,4 +283,20 @@ button.game-card:active .game-face { transform: translateY(4px); box-shadow: 0 2
 }
 @media (prefers-reduced-motion: reduce) {
   .game-face, .game-art .main-toy, .game-art .doodles, .game-filter button { transition: none; }
+}
+
+.game-art.sketch {background:#a9e6f7; --speck:#449dd4;}
+.game-art.trivia {background:#ffdb78; --speck:#ef9b36;}
+.game-art.signal {background:#b8ccff; --speck:#718ce7;}
+.game-art.sync {background:#ffbbcc; --speck:#f3789b;}
+.party-settings {gap:14px; margin-block:20px;}
+.party-settings .segments button {min-height:42px;}
+.watch-instead {display:inline-flex;align-items:center;gap:7px;}
+.party-lineup {margin-top:20px;}
+@media(min-width:1120px) { .group-party { --columns:4; max-width:1060px; } }
+@media(max-width:790px) { .game-filter button { padding-inline:9px; } }
+@media(max-width:705px) { .game-filter svg { display:none; } }
+@media(max-width:548px) {
+  .game-filter { gap:0; }
+  .game-filter button, .game-filter button:first-child {padding-inline:1.1vw; font-size:clamp(.73rem,3.26vw,1rem);}
 }

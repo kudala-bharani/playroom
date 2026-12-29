@@ -1,3 +1,4 @@
+import { roomName } from "../lib/online";
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from "react";
 import { Star, Trophy } from "lucide-react";
 import { LINE_CARDS, LINE_SIDE, linesMove, type LinesView } from "../lib/lines.js";
@@ -42,7 +43,7 @@ export function LinesMatch(props:Props) {
   const selected = choice.move===moves.length && !done && !closed ? choice.card : -1;
   const special = selected===WILD;
   const canWild = wild[turn-1] && tiles.some((_,i)=>linesMove(view,i,true)!==null);
-  const names = [1,2].map(seat => room ? seat===room.seat ? "You" : "Friend" :
+  const names = [1,2].map(seat => room ? roomName(room,seat) :
     solo ? seat===1 ? "You" : "Computer" : "Player "+seat);
   const occupied = ["", "red diamond", "blue circle"];
   const wildUsed = moves.length > 0 && moves[moves.length-1] >= tiles.length;
@@ -112,7 +113,7 @@ export function LinesMatch(props:Props) {
     return ()=>window.clearTimeout(t);
   },[feedback]);
   useMoveSound(moves.length,won,wildUsed);
-  const hint = message || (done ? view.draw ? "Board full. No line of four." : "Four chips in a row!" :
+  const hint = message || (room?.timedOut ? "Time’s up" : done ? view.draw ? "Board full. No line of four." : "Four chips in a row!" :
     pending ? "Playing…" : !active && !props.obscured ? solo ? "Choosing a tile…" : "Waiting for your friend…" :
     feedback || (special ? "Use your Wild on a highlighted tile." : selected>=0 ?
       "Find the "+LINE_CARDS[selected].toLowerCase()+" symbol." :

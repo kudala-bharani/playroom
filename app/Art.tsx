@@ -1,3 +1,7 @@
+import { TriviaArt } from "./TriviaArt";
+import { SketchArt } from "./SketchArt";
+import { SignalArt } from "./SignalArt";
+import { SyncArt } from "./SyncArt";
 import { MoreArt } from "./MoreArt";
 import { VaultArt, TrailsArt } from "./WordArt";
 import { SnakeArt, SudokuArt } from "./ArcadeArt";
@@ -199,7 +203,9 @@ export function GameArt({game}:{game: GameId}) {
         {game==="tic" ? <TicArt /> : game==="four" ? <FourArt /> : game==="ludo" ? <LudoArt/> : game==="chess" ? <ChessArt/> :
           game==="boxes" ? <BoxesArt/> : game==="mancala" ? <MancalaArt/> :
           game==="memory" ? <MemoryArt/> : game==="snake" ? <SnakeArt/> :
-          game==="sudoku" ? <SudokuArt/> : game==="vault" ? <VaultArt/> : game==="trails" ? <TrailsArt/> : <MoreArt game={game}/>}
+          game==="sudoku" ? <SudokuArt/> : game==="vault" ? <VaultArt/> : game==="trails" ? <TrailsArt/> :
+          game==="sketch" ? <SketchArt/> : game==="signal" ? <SignalArt/> :
+          game==="sync" ? <SyncArt/> : game==="trivia" ? <TriviaArt/> : <MoreArt game={game}/>}
       </svg>
     </span>
   );

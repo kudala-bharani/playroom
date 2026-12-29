@@ -1,3 +1,9 @@
+import type { GameId } from "./local";
+import type { PartyId } from "./partyTypes";
+import type { SketchView } from "./sketch.js";
+import type { SignalView } from "./signal.js";
+import type { SyncView } from "./sync.js";
+import type { TriviaView } from "./trivia.js";
 import type { Game, Player, Position } from "./rules.js";
 import type { Difficulty } from "./bot.js";
 import type { SecretSubmission, SecretView } from "./secretWord.js";
@@ -21,7 +27,31 @@ import type { ChessPosition } from "./chess.js";
 import type { BoxesPosition } from "./boxes.js";
 import type { LudoPosition } from "./ludo.js";
 
+export type Member = {
+  id: number; name: string; wins: number; draws: number; played: number; watch: boolean; online: boolean; suggestion?: GameId|null;
+};
+export type Night = {
+  host: number; me: number; lobby: boolean; keep: boolean; stage: number; completed: number;
+  seats: (number|null)[]; members: Member[];
+  history: {game: GameId; names: string[]; number: number; timeout: boolean}[];
+};
+export type GameRules = {
+  level?: Difficulty; clock?: number; limit?: number; size?: number; seconds?: number; rounds?: number;
+  speed?: SnakeSpeed; target?: MergeTarget;
+};
+export type SwitchGame = GameRules & {action:"switch"; players:number[]; bots:number; game:GameId};
+export type NightCommand = SwitchGame | {action:"role"; watch:boolean} | {action:"name"; name:string}
+  | {action:"suggest"; game:GameId|null} | {action:"remove"; member:number}
+  | {action:"rules"; clock:number; limit:number} | {action:"lobby" | "claim"};
 type RoomBase = {
+  night?: Night;
+  serverTime?: number;
+  offset?: number;
+  deadline?: number;
+  timedOut?: number;
+  seriesOver?: boolean;
+  needsLineup?: boolean;
+  rules?: GameRules;
   code: string;
   token: string;
   status: "waiting" | "playing" | "ended" | "closed";
@@ -90,18 +120,33 @@ export type PackRoom = TurnRoom | RaceRoom;
 export type TableRoom = LudoRoom | BoxesRoom | MemoryRoom | LaddersRoom | HangmanRoom;
 export type Room = ClassicRoom | ChessRoom | MancalaRoom | TableRoom | SnakeRoom | SudokuRoom | WordRoom | PackRoom;
 
-export type Message =
+export type PartyRoom = TableBase & (
+  {game:"sketch"; position:SketchView} | {game:"signal"; position:SignalView} |
+  {game:"sync"; position:SyncView} | {game:"trivia"; position:TriviaView}
+);
+export type LobbyRoom = RoomBase & {
+  game:"lobby"; position:{game:"lobby";turn:0}; seat:number; online:boolean[]; rematch:boolean[];
+};
+export type Session = Room | PartyRoom | LobbyRoom;
+export type PartyOptions = GameRules & { game: PartyId; count:number; bots:number };
+export function isPartyRoom(room: Session | null): room is PartyRoom {
+  return !!room && (room.game==="sketch" || room.game==="signal" || room.game==="sync" || room.game==="trivia");
+}
+
+export type Message = (
+  | ({ action:"create"; requestId:string } & (PartyOptions | {game:"lobby"; name:string}))
+  | ({ code:string; token:string; version:number; round:number } & NightCommand)
   | ({ action: "create"; requestId: string } & (ArcadeOptions | QuickOptions))
   | { action: "create"; game: Game | "chess" | "mancala" | "lines" | DiscGame; requestId: string }
   | ({ action: "create"; game: TableGame; requestId: string } & TableSeats)
-  | { action: "join"; code: string; requestId: string }
+  | { action: "join"; code: string; requestId: string; name?:string; watch?:boolean }
   | ({ code: string; token: string } & (
-    { action: "sync" | "leave" } |
+    { action: "sync" | "leave"; since?:number } |
     { action: "roll"; version: number; round?: number } |
     { action: "fill" | "offer" | "accept" | "decline" | "resign"; version: number } |
-    { action: "move"; move: TurnMove; version: number; round?: number } |
+    { action: "move"; move: unknown; version: number; round?: number } |
     { action: "rematch"; round: number }
-  ));
+  ))) & { night?:boolean; stage?:number };
 
 export function normalizeCode(input: string) {
   let code = input;
@@ -123,16 +168,19 @@ export function newRequest() {
 }
 
 export class RoomError extends Error {
-  constructor(public kind: string, message: string, public room?: Room) { super(message); }
+  constructor(public kind: string, message: string, public room?: Session) { super(message); }
 }
 
-export async function requestRoom(body: Message, signal?: AbortSignal): Promise<Room> {
+type Presence = {unchanged:true; version:number; serverTime:number; expiresAt:number; members:boolean[]};
+
+export async function requestRoom(body: Message, signal?: AbortSignal, cached?:Session): Promise<Session> {
   const controller = new AbortController();
   const cancel = () => controller.abort();
   const timeout = window.setTimeout(cancel, 8500);
   signal?.addEventListener("abort", cancel, {once: true});
   try {
     if (signal?.aborted) controller.abort();
+    const sent = Date.now();
     const response = await fetch(import.meta.env.VITE_ROOMS_URL || "/api/rooms", {
       referrerPolicy: "no-referrer",
       credentials: "omit",
@@ -144,9 +192,25 @@ export async function requestRoom(body: Message, signal?: AbortSignal): Promise<
       keepalive: body.action === "leave",
       cache: "no-store",
     });
-    const result = await response.json() as Room | { error: string; message: string; room?: Room };
-    if ("error" in result) throw new RoomError(result.error, result.message, result.room);
+    const result = await response.json() as Session | Presence | { error: string; message: string; room?: Session };
+    if ("error" in result) {
+      if (result.room?.serverTime) result.room.offset = result.room.serverTime - Math.round((sent+Date.now())/2);
+      throw new RoomError(result.error, result.message, result.room);
+    }
+    if ("unchanged" in result) {
+      if (!cached?.night || cached.version !== result.version || cached.night.members.length !== result.members.length) {
+        throw new Error("Missing cached room");
+      }
+      const night = {...cached.night, members:cached.night.members.map((member,i)=>({...member,online:result.members[i]}))};
+      const online = cached.online.map((_,i)=> {
+        if ("botSeats" in cached && cached.botSeats.includes(i+1)) return true;
+        return !!night.members.find(m=>m.id===night.seats[i])?.online && (!("left" in cached) || cached.left!==i+1);
+      });
+      return {...cached,night,online,expiresAt:result.expiresAt,serverTime:result.serverTime,
+        offset:result.serverTime-Math.round((sent+Date.now())/2)} as Session;
+    }
     if (!response.ok || !result?.position || !result.token) throw new Error("Invalid response");
+    if (result.serverTime) result.offset = result.serverTime - Math.round((sent+Date.now())/2);
     return result;
   } catch (error) {
     if (error instanceof RoomError) throw error;
@@ -155,4 +219,15 @@ export async function requestRoom(body: Message, signal?: AbortSignal): Promise<
     window.clearTimeout(timeout);
     signal?.removeEventListener("abort", cancel);
   }
+}
+
+export function roomName(room:Session,seat:number,short=true,fallback="Friend") {
+  const n=room.night;
+  const p=n?.members.find(m=>m.id===n.seats[seat-1]);
+  if (room.seat===seat) return "You";
+  if (n && p && (n.keep || !room.seat || p.name!=="Player "+p.id)) {
+    const letters=Array.from(p.name);
+    return short && letters.length>10 ? letters.slice(0,9).join("").trimEnd()+"…" : p.name;
+  }
+  return fallback;
 }

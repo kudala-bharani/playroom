@@ -12,9 +12,9 @@ The [public game library](https://kudala-bharani.github.io/playroom/) runs on Gi
 
 ## What stays free
 
-The public repository uses [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) and a [Neon Free](https://neon.com/docs/introduction/plans) project. Neither requires a paid domain. GitHub lists a soft bandwidth limit of 100 GB per month. Neon includes 100 database CU-hours, 1 GB of database storage, 5 GB of network transfer, and one million function invocations per project, with separate function compute limits.
+You can host a copy on [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) and a [Neon Free](https://neon.com/docs/introduction/plans) project with the addresses those services provide. Check current bandwidth, storage, compute, and function limits before inviting a large group.
 
-An open room polls for updates, so long matches use more requests than browsing the library. Scale to zero helps when the project is idle. Check both providers’ usage dashboards before sharing the game widely. Free limits can change. Exceeding a quota can suspend the affected service.
+Each connected player and spectator polls for room updates. More open tabs and longer matches use more requests. Live drawing also sends strokes as the artist works. Monitor both providers’ usage dashboards. Exceeding a quota can suspend the affected service.
 
 ## Publish a copy
 
@@ -22,7 +22,7 @@ Start with your own repository, a recent Neon CLI, Node.js 24 and npm. Run `npm 
 
 ### 1. Create a room database
 
-Make a dedicated Neon Free project in a [region that supports Functions](https://neon.com/docs/compute/functions/overview). The live deployment uses US East (N. Virginia) at 0.25 CU. Run [the schema](../db/001_rooms.sql) in the SQL editor as the owner. The statements allow safe reapplication.
+Make a dedicated Neon Free project in a [region that supports Functions](https://neon.com/docs/compute/functions/overview). Run [the schema](../db/001_rooms.sql) in the SQL editor as the owner. The statements allow safe reapplication.
 
 Create an app login with no administrator privileges. Grant it schema usage and `SELECT`, `INSERT`, `UPDATE`, and `DELETE` on `public.rooms`. Use this role’s TLS connection string for the room service. Keep owner credentials out of the app.
 
@@ -60,7 +60,9 @@ Publish **only the contents of `build/pages/`**, including `.nojekyll`, to the r
 
 ### 4. Verify a release
 
-Open the Pages URL signed out. Create a room and open the invitation in another browser. Check that both players see the same board after a move, a reload, and a rematch. Make sure invite links keep the repository path. If online rooms fail, check the origin, endpoint, deployment status, secret name, database permissions, and available quota.
+Open the Pages URL signed out. Start a game night and open the invitation in another browser. Check that both players see the same board after a move, a reload, and a rematch. Watch from a third profile and verify that private prompts stay hidden. Change games and confirm that the invite still works, the URL keeps the repository path, and the standings carry over.
+
+If online rooms fail, check the origin, endpoint, deployment status, secret name, database permissions, and available quota.
 
 Changes to `main` alone do not update these two deployments. Rebuild and publish the affected target. Changes to shared rules usually need both. Test compatibility with in-progress games before updating a live server.
 
@@ -68,14 +70,19 @@ Changes to `main` alone do not update these two deployments. Rebuild and publish
 
 A Node.js host such as Vercel can deploy the repository using [`vercel.json`](../vercel.json). Use the Vite preset, `npm run build`, and the `dist` output. Set a server-only `DATABASE_URL` for the app role, leave the cross-origin variables unset, and serve [`api/rooms.js`](../api/rooms.js) as a [Node.js function](https://vercel.com/docs/functions/runtimes/node-js). Keep production database credentials out of untrusted previews.
 
+## Installed app
+
+The web manifest, controller icons and generated `offline.js` live under the site’s base path. Serve the built files over HTTPS or localhost. The installed app registers the worker so it can open the library, fonts and game modules offline. Opening a regular browser tab does not initiate the full download. The worker only caches a fixed list of public files. It skips API calls, query strings and room invitations, and uses the clean start page as the offline navigation fallback. Close all open Playroom windows to finish activating a new offline version.
+
 ## Room data
 
-- The browser stores sound preferences and personal records locally. The tab keeps in-progress games and its own seat credentials. On a shared device the locked Hangman puzzle can be restored after a refresh.
-- Guests enter using a six-character code. The server issues a separate credential for each seat. Invite links contain the code and never include the credential. The database stores hashes of seat credentials.
-- Room rows hold game state, scores, presence timestamps, and any hidden puzzle data required to play. The API returns a player view. It keeps locked Hangman words, unrevealed cards, and Sudoku solutions out of live responses.
-- A room stops accepting requests after two hours of inactivity. New rooms trigger cleanup in batches of up to 64 expired rows. Expiration is an access cutoff. Physical cleanup can occur later, and the hosting providers have their own logs and retention settings.
-- There is no account system or public room directory. Anyone with the invite can take an available seat. Use ordinary game words and clues and keep personal information out of them.
+- The browser stores sound preferences and personal records locally. The tab keeps unfinished games and its room credential. Shared-device saves can include secret words, clues, and drawings.
+- The invite link carries a six-character room code. QR codes are generated in the browser from that same link. Each member gets a separate credential that stays with them as they switch games or watch. The database stores credential hashes.
+- Room rows hold display names, presence timestamps, game suggestions, standings, recent results, and the current game state. Depending on the game, that state can include drawings, clues, votes, private answers, and hidden puzzle data.
+- The server sends a view for each player or spectator. For example, an online Sketch Relay artist sees the word while others get the drawing and hints. The reveal shows the answer to the room.
+- Rooms expire after two hours of inactivity. New rooms trigger cleanup in batches of up to 64 expired rows. Physical cleanup can happen later. Hosting providers have their own logs and retention settings.
+- There are no accounts or public room listings. Anyone with the invite can join while there is space. Keep personal information out of names, clues, and drawings.
 
 ## How updates work
 
-The server validates actions against the stored game, seat, round, and version. A conditional update prevents competing requests from overwriting one another. An interrupted create or join can recover the same seat with its original request ID. The client slows polling in idle or hidden tabs. Rules and room state transitions live in [`lib/rooms.js`](../lib/rooms.js).
+The server checks room membership, the active game, the assigned seat, and the round before accepting a move. Switching games starts a new stage so late moves from the previous game cannot affect the next one. A conditional update prevents competing requests from overwriting one another. An interrupted create or join can recover the same seat with its original request ID. The client slows polling in idle or hidden tabs. See [`lib/rooms.js`](../lib/rooms.js) for requests and game transitions and [`lib/night.js`](../lib/night.js) for membership and standings.

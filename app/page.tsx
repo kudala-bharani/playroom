@@ -1,9 +1,9 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { DoorOpen, LayoutGrid, Volume2, VolumeX } from "lucide-react";
+import { Fragment, lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { DoorOpen, Eye, LayoutGrid, LogOut, Sparkles, Trophy, Volume2, VolumeX } from "lucide-react";
 import type { Player } from "../lib/rules.js";
 import type { Difficulty } from "../lib/bot.js";
 import {
-  advance, games, isArcade, isBrainGame, isDiscGame, isPackGame, isRaceGame, isTableGame, isWordGame,
+  advance, games, isParty, isArcade, isBrainGame, isDiscGame, isPackGame, isRaceGame, isTableGame, isWordGame,
   newRound, readSession, remember, restore, rewind, startGame, writeSession,
   type LocalMatch, type LocalMode, type GameId, type TableMode,
 } from "../lib/local";
@@ -15,7 +15,10 @@ import type { WordLaunch } from "../lib/wordLocal";
 import { ArcadeRules, ArcadeSetup } from "./ArcadeSetup";
 import { SnakeMatch } from "./SnakeMatch";
 import { SudokuMatch } from "./SudokuMatch";
-import { normalizeCode, type ArcadeOptions, type QuickOptions, type TableSeats } from "../lib/online";
+import { CreateNight, NightHub, NightButton } from "./GameNight";
+import { PartySetup, PartyRules } from "./PartySetup";
+import { partyAddress, parseParty, type PartyLaunch } from "../lib/partyLaunch";
+import { normalizeCode, isPartyRoom, type PartyOptions, type ArcadeOptions, type QuickOptions, type TableSeats } from "../lib/online";
 import {
   anotherLudo, botLudo, isBotTurn, playLudo, restoreLudo, serializeLudo, startLudo, validSeats,
   type LocalLudo,
@@ -43,18 +46,21 @@ import { packAddress, parsePackAddress, type PackLaunch } from "../lib/launch";
 import { Match } from "./Match";
 import { Confirm, Dialog, JoinDialog, ModeDialog, Rules, SoloDialog, Waiting } from "./Dialogs";
 import { useComputer } from "./useComputer";
-import { useRoom } from "./useRoom";
+import { recentRoom, useRoom } from "./useRoom";
 
 // Fetch the word bank with its game, keeping the dictionary off the lobby's critical path.
 const loadWordMatch = () => import("./WordMatch");
 const WordMatch = lazy(loadWordMatch);
+const WatchRace = lazy(()=>import("./WatchRace"));
+const PartyMatch = lazy(()=>import("./PartyMatch"));
 
-type Panel = "mode" | "table" | "solo" | "join" | "leave" | "restart" | "rules" | null;
+type Panel = "create" | "night" | "mode" | "table" | "solo" | "join" | "leave" | "restart" | "rules" | null;
 function visit(params: string) {
   if (location.search !== params) window.history.pushState(null, "", import.meta.env.BASE_URL + params);
 }
 
 export default function Playroom() {
+  const [party,setParty] = useState<PartyLaunch|null>(null);
   const [pack, setPack] = useState<PackLaunch | null>(null);
   const [category, setCategory] = useState<Category>("All");
   const [returnPoint, setReturnPoint] = useState(0);
@@ -74,9 +80,23 @@ export default function Playroom() {
   const [sound, setAudible] = useState(true);
   const [code, setCode] = useState("");
   const online = useRoom();
-  const { room, enter, reset, connecting, error } = online;
-  const playing = !!room || !!local || !!table || !!chess || !!pocket || !!arcade || !!words || !!pack;
-  const game = room?.game || pack?.game || words?.game || arcade?.game || pocket?.game || table?.position.game || chess?.position.game || local?.history[0].game || selected;
+  const { room:session, enter, reset, connecting, error } = online;
+  const lobby = session?.game === "lobby" ? session : null;
+  const room = session?.game === "lobby" ? null : session;
+  const night=session?.night;
+  const inNight=!!night && !online.expired && session?.status!=="closed";
+  const watcher=!!room && inNight && !room.seat;
+  // Starting play, switching games and accepting a rematch can all happen
+  // remotely. Dismiss stale menus so they never cover a new timed board.
+  const stage = night?.stage ?? 0;
+  const board = night ? [session!.code, stage, session!.round, session!.status === "waiting"].join(".") : "";
+  const [shownBoard, setShownBoard] = useState("");
+  if (board !== shownBoard) {
+    setShownBoard(board);
+    if (panel && panel !== "leave") setPanel(null);
+  }
+  const playing = !!party || !!session || !!local || !!table || !!chess || !!pocket || !!arcade || !!words || !!pack;
+  const game = room?.game || party?.game || pack?.game || words?.game || arcade?.game || pocket?.game || table?.position.game || chess?.position.game || local?.history[0].game || selected;
   const waiting = room?.status === "waiting" && !online.expired;
   const modalError = playing ? "" : error;
 
@@ -109,6 +129,7 @@ export default function Playroom() {
     setArcade(null);
     setWords(null);
     setPack(null);
+    setParty(null);
     setPuzzleProgress(false);
     setPanel(null);
     const params = new URLSearchParams(location.search);
@@ -125,6 +146,10 @@ export default function Playroom() {
       }
     } else if ((game === "four" || game === "tic") && (mode === "local" || mode === "solo")) {
       setLocal(restore(game, mode) || startGame(game, mode));
+    } else if (isParty(game)) {
+      const launch = parseParty(params);
+      if (launch) setParty(launch);
+      else window.history.replaceState(null,"",import.meta.env.BASE_URL);
     } else if (isPackGame(game)) {
       const options = parsePackAddress(params);
       if (options) setPack(options);
@@ -200,9 +225,9 @@ export default function Playroom() {
     return () => window.clearTimeout(id);
   }, [table, panel]);
   useEffect(() => {
-    document.title = playing ? games[game].title + " · Playroom" : "Playroom — Free games for 1–4 players";
+    document.title = lobby ? "Game night · Playroom" : playing ? games[game].title + " · Playroom" : "Playroom — Free games for 1–8 players";
     if (playing) window.scrollTo(0, 0);
-  }, [playing, game]);
+  }, [playing, game, stage, !!lobby]);
 
   function toggleSound() {
     setAudible(!sound);
@@ -226,6 +251,7 @@ export default function Playroom() {
   function home() {
     if (!playing) { setCategory("All"); setReturnPoint(0); }
     online.leave();
+    if (party) writeSession("party."+party.game);
     writeSession("local");
     writeSession("ludo");
     writeSession("boxes");
@@ -249,6 +275,7 @@ export default function Playroom() {
     setArcade(null);
     setWords(null);
     setPack(null);
+    setParty(null);
     setPuzzleProgress(false);
     setPanel(null);
     window.history.replaceState(null, "", playing ? categoryURL(category) : import.meta.env.BASE_URL);
@@ -257,9 +284,9 @@ export default function Playroom() {
   function leave() {
     if (connecting) return;
     const position = local?.history.at(-1);
-    const closingLobby = room && "joined" in room && room.seat === 1 && room.joined > 1;
-    if (room ? (!waiting || closingLobby) && room.status !== "closed" && !online.expired :
-        words || pack ? puzzleProgress :
+    const closingLobby = room?.seat === 1 && ((night?.members.length ?? 0) > 1 || ("joined" in room && room.joined > 1));
+    if (lobby ? inNight && night!.members.length>1 : room ? (!waiting || closingLobby) && room.status !== "closed" && !online.expired :
+        words || pack || party ? puzzleProgress :
         arcade ? (arcadeStarted(arcade) || (arcade.game === "sudoku" && hasNotes)) && !arcadeFinished(arcade) :
         pocket ? pocket.position.moves.length > 0 && !pocket.position.winner && !pocket.position.draw :
         chess ? chess.position.moves.length > 0 && !chess.position.winner && !chess.position.draw :
@@ -284,7 +311,7 @@ export default function Playroom() {
       launchPack({ game: selected, first: first ?? 1, difficulty: level ?? "medium", mode, resume: false });
       return;
     }
-    if (isTableGame(selected) || isArcade(selected) || isPackGame(selected)) return;
+    if (isParty(selected) || isTableGame(selected) || isArcade(selected) || isPackGame(selected)) return;
     if (selected === "chess") setChess(startChess(mode, level, first));
     else if (selected === "mancala") setPocket(startMancala(mode, level, first));
     else setLocal(startGame(selected, mode, level, first));
@@ -321,8 +348,24 @@ export default function Playroom() {
       options.game === "sudoku" ? "level=" + options.level : "size=" + options.size));
     cue("pop");
   }
-  async function enterRoom(create: boolean, seats?: TableSeats, options?: ArcadeOptions | QuickOptions) {
-    const target = !create ? { code } : isArcade(selected) || isBrainGame(selected) || isRaceGame(selected) ? options : isTableGame(selected)
+  async function beginParty(options:PartyOptions,mode:TableMode) {
+    const {count,bots,game,rounds,seconds,level}=options;
+    if(mode==="online") {
+      const joined=await enter(options);
+      if(joined) {show(null);visit("?room="+joined);cue("pop");}
+      return;
+    }
+    const launch:PartyLaunch={game,mode,count,starter:1,resume:false,
+      botSeats:Array.from({length:bots},(_,i)=>count-bots+i+1),rounds:rounds!,seconds:seconds!,level:level!};
+    setParty(launch);
+    setPuzzleProgress(false);
+    visit(partyAddress(launch));
+    show(null);
+    cue("pop");
+  }
+  async function enterRoom(create: boolean, seats?: TableSeats, options?: ArcadeOptions | QuickOptions, watch=false, name="") {
+    if (isParty(selected) && create) return;
+    const target = !create ? { code, watch, name } : isParty(selected) ? undefined : isArcade(selected) || isBrainGame(selected) || isRaceGame(selected) ? options : isTableGame(selected)
       ? { game: selected, ...seats! } : { game: selected };
     if (!target) return;
     const joined = await enter(target);
@@ -332,7 +375,12 @@ export default function Playroom() {
       cue("pop");
     }
   }
+  async function createNight(name:string) {
+    const joined=await enter({game:"lobby",name});
+    if (joined) { show(null); visit("?room="+joined); cue("pop"); }
+  }
   function again() {
+    if (room?.seriesOver || room?.needsLineup || watcher) { show("night"); return; }
     if (room) { void online.act("rematch"); return; }
     if (arcade) {
       if (arcadeFinished(arcade)) setArcade(anotherArcade(arcade));
@@ -366,6 +414,9 @@ export default function Playroom() {
   }
   function join() { setCode(""); show("join"); }
 
+  const nightProps = {
+    pending:online.pending, manage:online.manage, error, reconnecting:online.reconnecting, leave,
+  };
   const gameActions = {
     pending: online.pending, reconnecting: online.reconnecting, error, expired: online.expired, again, home,
     rules: () => show("rules"),
@@ -379,7 +430,7 @@ export default function Playroom() {
   };
 
   return (
-    <div className={`app-shell${playing ? " in-game" : ""}`}>
+    <div className={`app-shell${playing ? " in-game" : ""}${watcher?" watching":""}${room?.seriesOver?" series-over":""}`}>
       <header className="topbar">
         <button className="brand" onClick={leave} aria-label="Playroom home">
           {/* The small vector logo is also the site's favicon. */}
@@ -390,21 +441,45 @@ export default function Playroom() {
             title={sound ? "Mute sound" : "Enable sound"} onClick={toggleSound}>
             {sound ? <Volume2/> : <VolumeX/>}
           </button>
-          <button className="pill light nav-button" onClick={playing ? leave : join}>
-            {playing ? <><LayoutGrid/>All games</> : <><DoorOpen/>Join room</>}
+          {!playing && <button className="pill light night-start" aria-haspopup="dialog" onClick={()=>show("create")}>
+            <Sparkles size={20} aria-hidden/>Game night
+          </button>}
+          {room && inNight && <NightButton room={room} open={()=>show("night")}/>}
+          <button className="pill light nav-button" onClick={playing ? leave : join} aria-label={playing?undefined:"Join room"}>
+            {lobby || night?.keep && inNight ? <><LogOut/>Leave room</> : playing ? <><LayoutGrid/>All games</> : <><DoorOpen/><span>Join<span className="join-long"> room</span></span></>}
           </button>
         </nav>
       </header>
+      <Fragment key={stage}>
       {!playing ? (
-        <Lobby category={category} change={filterGames} returnPoint={returnPoint} choose={game => {
+        <Lobby recent={recentRoom()} rejoin={id=>{ visit("?room=" + id); loadAddress(); }}
+          category={category} change={filterGames} returnPoint={returnPoint} choose={game => {
           setReturnPoint(window.scrollY);
           if (isPackGame(game)) warmPack(game);
           if (isWordGame(game)) void loadWordMatch().catch(() => {});
           setSelected(game); show("mode"); cue("pop");
         }}/>
+      ) : lobby ? (
+        inNight ? <main className="night-lobby"><NightHub {...nightProps} room={lobby}/></main> :
+        <main className="waiting"><section className="panel"><h1>{online.expired?"Room expired":"Room closed"}</h1>
+          <button className="text-button lower" onClick={home}>All games</button></section></main>
       ) : waiting ? (
         <Waiting room={room} cancel={leave} reconnecting={online.reconnecting} error={error}
-          fill={() => void online.act("fill")} pending={online.pending}/>
+          fill={() => void online.act("fill")} pending={online.pending} manage={online.manage}/>
+      ) : isPartyRoom(room) && (room.status==="closed" || online.expired) ? (
+        <main className="waiting"><section className="panel"><h1>{online.expired?"Room expired":"Room closed"}</h1>
+          <button className="text-button lower" onClick={home}>All games</button></section></main>
+      ) : party || isPartyRoom(room) ? (
+        <Suspense fallback={<main className="waiting" role="status">Loading {games[game].title}…</main>}>
+          <PartyMatch key={room ? [room.code,room.night?.stage,room.round].join(".") : game} {...gameActions}
+            options={party} room={isPartyRoom(room)?room:null} obscured={!!panel} progress={setPuzzleProgress} play={online.act}/>
+        </Suspense>
+      ) : room && !room.seat && (room.game==="snake" || room.game==="merge" || room.game==="rally") ? (
+        <Suspense fallback={<main className="waiting" role="status">Loading {games[game].title}…</main>}>
+          {watcher ? <WatchRace room={room}/> : <main className="waiting"><section className="panel">
+            <h1>{online.expired?"Room expired":"Room closed"}</h1><button className="text-button lower" onClick={home}>All games</button>
+          </section></main>}
+        </Suspense>
       ) : pack || isPackRoom(room) ? (
         <PlayPack {...gameActions} obscured={!!panel} options={pack} room={isPackRoom(room) ? room : null}
           progress={setPuzzleProgress} play={online.act}/>
@@ -464,22 +539,40 @@ export default function Playroom() {
           move={value => { if (room) void online.act(value); else if (local) setLocal(advance(local, value)); }}
           undo={() => { if (local) setLocal(rewind(local)); }}/>
       )}
+      </Fragment>
+      {room && night && inNight && !waiting && (room.status==="ended"
+        ? watcher ? isRaceGame(room.game) || room.game==="snake" : !room.seriesOver && !room.needsLineup
+        : watcher || !!room.rules?.limit) && (
+        <div className={room.status==="playing"?"night-after live":"night-after"}>
+          {watcher && <span><Eye size={17}/>Watching</span>}
+          {!!room.timedOut && <span>Time’s up</span>}
+          {room.seriesOver ? <span>Series complete</span> : !!room.rules?.limit && <span>Round {room.round} of {room.rules.limit}</span>}
+          <button onClick={()=>show("night")}><Trophy size={18}/>
+            {night.host===night.me ? "Scores & next game" : "Game night scores"}</button>
+        </div>
+      )}
       {panel && (
         <Dialog key={panel} close={dismiss} busy={connecting}>
+          {panel==="create" && <CreateNight create={createNight} busy={connecting} error={modalError}/>}
+          {panel==="night" && session && inNight && <NightHub room={session} {...nightProps}/>}
+          {panel==="night" && !inNight && <><h2 id="dialog-title">Room closed</h2>
+            <button className="text-button lower" onClick={home}>All games</button></>}
+          {panel === "mode" && isParty(selected) && <PartySetup game={selected} begin={beginParty} join={join}
+            busy={connecting} error={modalError}/>}
           {panel === "mode" && isArcade(selected) && <ArcadeSetup game={selected} start={beginArcade} join={join}
             busy={connecting} error={modalError}/>}
           {panel === "mode" && (isBrainGame(selected) || isRaceGame(selected)) && <PackSetup game={selected} start={beginQuick} join={join}
             busy={connecting} error={modalError}/>}
-          {panel === "mode" && !isArcade(selected) && !isBrainGame(selected) && !isRaceGame(selected) && <ModeDialog game={selected} online={() => chooseMode("online")} local={() => chooseMode("local")}
+          {panel === "mode" && !isParty(selected) && !isArcade(selected) && !isBrainGame(selected) && !isRaceGame(selected) && <ModeDialog game={selected} online={() => chooseMode("online")} local={() => chooseMode("local")}
             solo={() => chooseMode("solo")} join={join} busy={connecting} error={modalError}/>}
           {panel === "table" && isTableGame(selected) && <TableSetup game={selected} mode={tableMode} start={beginTable} busy={connecting}
             error={modalError} back={() => show("mode")}/>}
           {panel === "solo" && selected === "chess" && <ChessSetup play={(level, first) => begin("solo", level, first)} back={() => show("mode")}/>}
-          {panel === "solo" && selected !== "chess" && !isTableGame(selected) && !isArcade(selected) && !isBrainGame(selected) && !isRaceGame(selected) && <SoloDialog game={selected} play={(level, first) => begin("solo", level, first)}
+          {panel === "solo" && !isParty(selected) && selected !== "chess" && !isTableGame(selected) && !isArcade(selected) && !isBrainGame(selected) && !isRaceGame(selected) && <SoloDialog game={selected} play={(level, first) => begin("solo", level, first)}
             back={() => show("mode")}/>}
           {panel === "join" && <JoinDialog code={code} change={value => {setCode(value); online.setError("");}}
-            submit={() => enterRoom(false)} busy={connecting} error={modalError}/>}
-          {panel === "rules" && (isPackGame(game) ? <PackRules game={game} close={dismiss}/> :
+            submit={name => enterRoom(false,undefined,undefined,false,name)} watch={name=>enterRoom(false,undefined,undefined,true,name)} busy={connecting} error={modalError}/>}
+          {panel === "rules" && (isParty(game) ? <PartyRules game={game} close={dismiss}/> : isPackGame(game) ? <PackRules game={game} close={dismiss}/> :
             isArcade(game) ? <ArcadeRules game={game} close={dismiss}/> :
             game === "mancala" ? <MancalaRules close={dismiss}/> :
             game === "memory" ? <MemoryRules close={dismiss}/> :
@@ -487,7 +580,7 @@ export default function Playroom() {
             game === "chess" ? <ChessRules close={dismiss}/> :
             game === "ludo" ? <LudoRules close={dismiss}/> : <Rules game={game} close={dismiss}/>)}
           {(panel === "leave" || panel === "restart") &&
-            <Confirm online={!!room} puzzle={game === "sudoku"} restart={panel === "restart"} close={dismiss}
+            <Confirm online={!!session} keep={!!night?.keep || watcher} viewer={watcher || !!lobby} puzzle={game === "sudoku"} restart={panel === "restart"} close={dismiss}
               proceed={() => {
                 if (panel === "restart" && local) { setLocal(newRound(local)); dismiss(); }
                 else if (panel === "restart" && arcade) { setArcade(anotherArcade(arcade)); dismiss(); }

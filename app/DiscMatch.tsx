@@ -1,3 +1,4 @@
+import { roomName } from "../lib/online";
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ArrowDown, ArrowUp, Crown, Lightbulb, Star, Trophy } from "lucide-react";
 import { games, type DiscGame } from "../lib/local";
@@ -77,7 +78,7 @@ export function DiscMatch(props: Props) {
     grid.current.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus({preventScroll:true});
   }, [active, ply]);
   const counts = discCounts(checkers ? board.map(checkerOwner) : board);
-  const names = [1, 2].map(seat => room ? seat === room.seat ? "You" : "Friend" :
+  const names = [1, 2].map(seat => room ? roomName(room,seat) :
     solo ? seat === 1 ? "You" : "Computer" : "Player " + seat);
   const color = (seat: number) => checkers ? seat === 1 ? "coral" : "blue" : seat === starter ? "dark" : "light";
 
@@ -192,6 +193,7 @@ export function DiscMatch(props: Props) {
 
   function detail() {
     if (message) return message;
+    if (room?.timedOut) return "Time’s up";
     if (done) return result(view, counts);
     if (props.pending) return "Playing…";
     if (input.thinking) return "Looking for a move…";

@@ -1,3 +1,4 @@
+import { roomName } from "../lib/online";
 import { Check, Trophy } from "lucide-react";
 import type { Scores } from "../lib/local";
 import type { SnakeRoom, SudokuRoom, WordRoom, BrainRoom, RaceRoom, LinesRoom } from "../lib/online";
@@ -7,7 +8,7 @@ type DuelRoom = SnakeRoom | SudokuRoom | WordRoom | BrainRoom | RaceRoom | Lines
 export type ArcadeActions = Omit<MatchActions, "undo"> & { obscured: boolean };
 
 export function playerName(seat: number, room?: DuelRoom | null) {
-  return room ? room.seat === seat ? "You" : "Friend" : "Player " + seat;
+  return room ? roomName(room,seat) : "Player " + seat;
 }
 
 export function DuelScores({ points, scores, room, active, finished }: {
@@ -27,7 +28,7 @@ export function DuelScores({ points, scores, room, active, finished }: {
 
 export function roomStatus(room: DuelRoom | null, actions: ArcadeActions) {
   const closed = actions.expired || room?.status === "closed";
-  const offline = !!room && !room.online[2 - room.seat];
+  const offline = !!room && !!room.seat && !room.online[2 - room.seat];
   const waiting = !!room && room.rematch[room.seat - 1];
   const invited = !!room && room.rematch[2 - room.seat];
   const message = closed ? actions.expired ? "This room expired." : "Your friend left the room." :

@@ -2,7 +2,7 @@
   "name": "playroom",
   "version": "1.0.0",
   "private": true,
-  "description": "20 ad-free browser games to play solo, on one device, or online with room codes.",
+  "description": "24 free, ad-free browser games with solo play, pass-and-play, spectator seats and online game nights.",
   "type": "module",
   "homepage": "https://kudala-bharani.github.io/playroom/",
   "repository": {
@@ -34,12 +34,20 @@
     "test:hangman": "node scripts/check-hangman.mjs",
     "test:library": "node scripts/check-library.mjs",
     "test:arcade": "node scripts/check-arcade.mjs",
-    "test:tabs": "node scripts/check-tabs.mjs"
+    "test:tabs": "node scripts/check-tabs.mjs",
+    "test:night": "node scripts/check-night.mjs",
+    "test:mobile": "node scripts/check-mobile.mjs",
+    "test:offline": "node scripts/check-offline.mjs",
+    "test:watch": "node scripts/check-watch.mjs",
+    "test:sketch": "node scripts/check-sketch.mjs",
+    "test:trivia": "node scripts/check-trivia.mjs",
+    "test:social": "node scripts/check-social.mjs"
   },
   "dependencies": {
     "@neon/functions": "0.12.1",
     "lucide-react": "1.96.0",
     "pg": "8.23.1",
+    "qrcode.react": "4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

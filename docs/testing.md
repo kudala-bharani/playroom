@@ -12,7 +12,7 @@ npm run build
 npm start
 ```
 
-The tests use Node’s built-in runner and SQLite. They cover rule validation, bots, puzzle generation, saved games, room expiry, simultaneous moves, and hidden information. The build preview runs the real room handler against an empty database. Leave the preview running and use another terminal for the following checks.
+The tests use Node’s built-in runner and SQLite. They cover rule validation, bots, puzzle generation, saved games, room expiry, simultaneous moves, spectator permissions, timers, and hidden information. The build preview runs the real room handler against an empty database. Leave the preview running and use another terminal for the following checks.
 
 ## Room check
 
@@ -37,6 +37,13 @@ Install Google Chrome. The Playwright scripts run headless with gameplay muted. 
 | Command | Coverage |
 | --- | --- |
 | `npm run test:library` | Filters, keyboard use, layout, navigation, and recovery after a failed game download |
+| `npm run test:offline` | Installed mode, offline solo and shared-device play for every game, and a clean cache after reconnecting |
+| `npm run test:night` | Invitations, player rotation, rules, standings across games, and a change of host |
+| `npm run test:watch` | One spectator following a room through the library, touch layouts, and read-only controls |
+| `npm run test:mobile` | Touch targets, short screens, rotation during a run, and Hangman keyboard entry |
+| `npm run test:sketch` | Solo tracing, drawing tools, private handoffs, live strokes, a late spectator, and retries |
+| `npm run test:trivia` | Trivia Pop questions, choices, and scoring |
+| `npm run test:social` | Odd Signal and In Sync, bots, private choices, handoffs, timers, and mobile keyboards |
 | `npm run test:browser` | Tic-Tac-Toe and Four in a Row |
 | `npm run test:tabs` | Lost responses and two tabs in one browser profile |
 | `npm run test:ludo` | Pawn choices, human and bot lineups, invitations, retries, and scoring |
@@ -51,13 +58,16 @@ Install Google Chrome. The Playwright scripts run headless with gameplay muted. 
 | `npm run test:discs` | Checkers and Reversi |
 | `npm run test:rally` | Road Rally and Merge 2048 |
 
-Some checks expect the split files from `npm run build`. Use `npm start` for those checks. Set `SCREENSHOTS=test-results` to save captures locally. Review captures before sharing them because they can contain room invitations.
+Some checks expect the split files from `npm run build`. Use `npm start` for those checks. Set `SCREENSHOTS=test-results` to save captures locally. Review captures before sharing them. They can contain invitations, player names, drawings, or secret prompts.
 
 For mobile WebKit coverage and longer Ludo runs, use the following commands in a POSIX shell. The full matches play through real rolls and can take several minutes.
 
 ```sh
 npx playwright-core install webkit
 WEBKIT=1 npm run test:library
+WEBKIT=1 npm run test:night -- mobile
+WEBKIT=1 npm run test:mobile -- rotation keyboard
+WEBKIT=1 npm run test:sketch -- online
 WEBKIT=1 npm run test:ludo -- layout full four
 ```
 
