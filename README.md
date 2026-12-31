@@ -1,28 +1,34 @@
 # Playroom
 
-**30 free browser games for 1–8 players.** Play solo, share a screen, or invite friends online. Switch games and keep score all night with one room link. No ads, accounts, or installs.
+**30 free browser games for 1–8 players.** Start with a two-player chess match, let six friends watch, then bring everyone into Sketch Relay. One invite covers the whole night and keeps everyone’s score. No ads, accounts, or installs.
 
-**[Play now](https://kudala-bharani.github.io/playroom/)** · [Six new games](https://kudala-bharani.github.io/playroom/?category=new) · [Game guide](docs/games.md) · [Run locally](#run-locally) · [Host your own](docs/hosting.md)
+**[Open Playroom](https://kudala-bharani.github.io/playroom/)** · [Six new games](https://kudala-bharani.github.io/playroom/?category=new) · [Game guide](docs/games.md) · [Run locally](#run-locally) · [Host your own](docs/hosting.md)
 
-[![Playroom’s game picker with illustrated cards, player counts, and estimated play times](public/playroom.png)](https://kudala-bharani.github.io/playroom/)
+![A player chooses Pocket Curling from the game library and wins a solo match](docs/preview.webp)
 
-## Pick a game
+[View the game picker](public/playroom.png) · [Read the build notes](https://bharani-kudala.me/projects/playroom/)
 
-- **Solo** · [Play Word Sprint](https://kudala-bharani.github.io/playroom/?game=sprint&mode=solo&seconds=0) and see how many words you can make from six letters. Take as long as you like.
-- **Against three bots** · [Try Gem Auction](https://kudala-bharani.github.io/playroom/?game=auction&mode=solo&players=4&bots=3). Matching bids cancel, so a bid of 3 wins against 6, 6, and 1.
-- **Two on one screen** · [Play Four in a Row](https://kudala-bharani.github.io/playroom/?game=four&mode=local) and take turns dropping discs.
-- **Friends online** · [Browse party games](https://kudala-bharani.github.io/playroom/?category=party). All ten seat up to eight players online. Estimated play times range from 1 to 8 minutes.
+## Try a round
+
+**Can a bid of 3 beat two bids of 6?** Open [Gem Auction for four on one device](https://kudala-bharani.github.io/playroom/?game=auction&mode=local&players=4&bots=0&level=medium). Take all four turns yourself. Lock in **3**, **6**, **6**, then choose **Save +2** and confirm. The two sixes cancel. The first player gets the gem for three coins and the last player finishes the round with fourteen.
+
+| Who’s playing? | Start a game |
+| --- | --- |
+| Just you | [Word Sprint](https://kudala-bharani.github.io/playroom/?game=sprint&mode=solo&seconds=0) gives you six letters and unlimited time. |
+| You and three bots | [Gem Auction](https://kudala-bharani.github.io/playroom/?game=auction&mode=solo&players=4&bots=3) lets you try the same trick against opponents who bid before you do. |
+| Two on one screen | Take turns dropping discs in [Four in a Row](https://kudala-bharani.github.io/playroom/?game=four&mode=local). |
+| Friends online | All ten [party games](https://kudala-bharani.github.io/playroom/?category=party) have room for eight. |
 
 ## Invite friends
 
-For one match, pick a game and choose **Play online**. For a whole game night, invite everyone first.
+For a single match, pick a game and choose **Play online**. For a whole game night, invite everyone first.
 
-1. Open [Playroom](https://kudala-bharani.github.io/playroom/), choose **Game night**, then **Create room**.
-2. Share the link or show the QR code. Friends can also paste the link or six-character code into **Join room**. Up to eight people can join, including anyone who picks **Watch instead**.
-3. Guests can suggest games. As host, pick one or try **Surprise me**. Choose who plays and adjust the [timers and rounds](docs/games.md#timers-and-series).
-4. Open **Room** to see wins and ties or sit out the next game. The host can select **Change game** to keep the same link and standings.
+1. Open [Playroom](https://kudala-bharani.github.io/playroom/) and choose **Game night → Create room**.
+2. Share the link or QR code. Friends can also paste the link or six-character code into **Join room**. The eight spots include anyone who picks **Watch instead**.
+3. Guests can suggest games. As host, pick one or try **Surprise me**. Choose who plays and set the [timers and rounds](docs/games.md#timers-and-series).
+4. Open **Room** to check standings or sit out. The host can choose **Change game** to rotate players and keep the same link.
 
-Keep the invite within your group. Anyone with the code can join while space is available. Refresh the same tab to resume, or use **Rejoin room** if you went back to the library. Rooms expire after two hours of inactivity.
+Anyone with the invite can join while there’s space. Refresh the same tab to resume or choose **Rejoin room** from the library. Rooms expire after two hours of inactivity.
 
 ## All 30 games
 
@@ -38,13 +44,31 @@ You can fill empty seats with bots in 13 of the 15 games for four or more player
 
 [Party](https://kudala-bharani.github.io/playroom/?category=party) · [Board](https://kudala-bharani.github.io/playroom/?category=board) · [Words](https://kudala-bharani.github.io/playroom/?category=words) · [Puzzles](https://kudala-bharani.github.io/playroom/?category=puzzles) · [Arcade](https://kudala-bharani.github.io/playroom/?category=arcade)
 
-## Play on a phone
+## How one room handles 30 games
 
-Choose **Add to Home Screen** or **Install** if your browser offers it. Launch Playroom from the new icon while online and let the games finish downloading. You can then play solo or share the device offline as long as the browser keeps those files. Online rooms need a connection.
+The [React app](app/page.tsx) runs solo and shared-device games in the browser. Online, the [room handler](lib/rooms.js) checks each move against the game rules and returns a view for the person asking.
 
-## Visitor privacy
+```mermaid
+flowchart TD
+    App["React game screen"] -->|Solo or shared| Local["Rules in the browser"]
+    App -->|Online moves over HTTP| Room["Room handler and game rules"]
+    Room <-->|Hosted| PG[("Neon PostgreSQL")]
+    Room <-->|Local development| SQL[("In-memory SQLite")]
+    Room --> View["Player or spectator view"]
+    View -->|WebSocket or HTTP| App
+```
 
-The public site uses [Umami](docs/hosting.md#optional-analytics) to count visits and see which game people try first. Playroom keeps room codes, player names, moves and answers out of analytics. It respects Do Not Track and Global Privacy Control.
+- **Whose win was it?** [Room members](lib/night.js) keep their IDs across games. Seats can change between games, so the score follows the player even after they sit out.
+- **What if two bids arrive together?** The server saves a change only if the room still matches the version it read. If another bid won the race, the server reads the latest state and checks the move again. Changing games also advances a stage number so a late move from the last game gets rejected.
+- **Who can see the bids?** [Gem Auction](lib/auction.js) sends each player their own bid and a list of who’s ready. Spectators see no amounts until the reveal. The [live connection](lib/roomUpdates.ts) carries updates and reads. If it drops, the browser can still read the same view over HTTP.
+
+GitHub Pages serves the library. A [Neon Function](api/rooms.js) handles online rooms. The [hosting guide](docs/hosting.md) covers deployment, service limits, and the [data stored in a room](docs/hosting.md#room-data).
+
+## Offline play and privacy
+
+On a phone, choose **Add to Home Screen** or **Install** if available. Launch the new icon while online and let the games download. Solo and shared-device games work offline while the browser keeps those files. Online rooms require a connection.
+
+The public site uses [Umami](docs/hosting.md#optional-analytics) to count visits and see which game people try first. Playroom keeps room codes, names, moves, and answers out of analytics and respects Do Not Track and Global Privacy Control.
 
 ## Run locally
 
@@ -59,9 +83,9 @@ npm run dev
 
 Open the address Vite prints, usually [localhost:5173](http://localhost:5173). Create a room and open the invite in a second browser profile. Use a third profile to try **Watch instead**. Stopping the server clears the local rooms.
 
-## Work on Playroom
+### Check a change
 
-Stop the development server before starting the build preview.
+Stop the development server before starting the preview.
 
 ```sh
 npm run typecheck
@@ -70,17 +94,9 @@ npm run build
 npm start
 ```
 
-While the preview is running, use `npm run test:rooms` in another terminal to check room creation, rematches, and private word entry. The [testing guide](docs/testing.md) covers muted browser tests, mobile layouts, offline play, and connection recovery.
+The [eight-player test](test/groupNight.test.js) finishes six games on one link, rotates seats, submits simultaneous moves, and checks everyone’s record. The [auction tests](test/auction.test.js) cover the four bids above and what spectators see.
 
-| Path | What lives there |
-| --- | --- |
-| [`app/`](app/) | React screens, illustrations, controls, audio preferences, and room synchronization |
-| [`lib/`](lib/) | Game rules, bots, puzzle generators, local saves, and server-side room logic |
-| [`api/rooms.js`](api/rooms.js) | Node.js room endpoint for Neon Functions and PostgreSQL |
-| [`server/`](server/) and [`db/`](db/) | Storage adapters and the shared schema |
-| [`test/`](test/) and [`scripts/`](scripts/) | Rule tests, concurrent room tests, and Playwright browser checks |
-
-The [public site](https://kudala-bharani.github.io/playroom/) serves the game library from GitHub Pages. A Neon Function handles online rooms and stores matches in PostgreSQL. Live updates use WebSockets with an HTTP fallback. See the [hosting guide](docs/hosting.md) for deployment, free plan limits, and data storage.
+With the preview running, use `npm run test:rooms` in another terminal to check room creation, rematches, and private word entry. The [testing guide](docs/testing.md) covers muted browser tests, mobile layouts, offline play, and connection recovery.
 
 ## Contributing
 
